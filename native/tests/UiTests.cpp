@@ -104,6 +104,8 @@ private slots:
         auto boardingActivity=window.findChild<QLabel *>("boardingActivity"); QVERIFY(boardingActivity);
         QCOMPARE(boardingActivity->text().count('W'),120);
         QVERIFY(boardingActivity->text().contains(QChar(0x200b)));
+        auto contentScroll=window.findChild<QScrollArea *>("contentScrollArea"); QVERIFY(contentScroll);
+        contentScroll->ensureWidgetVisible(boardingActivity); QTest::qWait(50); capture(window,"boarding-activity-1024x640");
         window.resize(1280,720); QTest::qWait(50);
         auto start=window.findChild<QPushButton *>("startFlightButton"); QVERIFY(start);
         QTest::mouseClick(start,Qt::LeftButton);
@@ -111,6 +113,7 @@ private slots:
         now=15000; controller.evaluate();
         const QString id=controller.session()->id;
         auto credits=button(window,"Credits"); QVERIFY(credits); QTest::mouseClick(credits,Qt::LeftButton);
+        auto demoStatus=window.findChild<QLabel *>("demoStatus"); QVERIFY(demoStatus); QVERIFY(demoStatus->isVisible());
         now+=15000; controller.evaluate();
         QCOMPARE(controller.session()->id,id); QCOMPARE(controller.session()->status,Flight::Status::Running);
         QCOMPARE(controller.session()->activeMs,30000);
@@ -148,12 +151,18 @@ private slots:
         QCOMPARE(controller.stats().focusMs,0);
         capture(window,"landing-1024x640");
         auto next=window.findChild<QPushButton *>("nextFlightButton"); QVERIFY(next); QVERIFY(!next->visibleRegion().isEmpty());
+        QLabel *landingActivity=nullptr;
+        for(auto label:window.findChildren<QLabel *>()) if(label->isVisible() && label->text().count('W')==120) { landingActivity=label; break; }
+        QVERIFY(landingActivity); scroll->ensureWidgetVisible(landingActivity); QTest::qWait(50); capture(window,"landing-activity-1024x640");
         auto history=button(window,"Riwayat"); QVERIFY(history); QTest::mouseClick(history,Qt::LeftButton);
         capture(window,"history-1024x640");
         auto demoHistory=window.findChild<QPushButton *>("historyDemoButton"); QVERIFY(demoHistory);
         QTest::mouseClick(demoHistory,Qt::LeftButton); QTest::qWait(50);
         QCOMPARE(window.findChildren<QWidget *>("historyEntry").size(),1);
         capture(window,"history-demo-1024x640");
+        auto historyActivity=window.findChild<QLabel *>("historyActivity"); QVERIFY(historyActivity);
+        QCOMPARE(historyActivity->text().count('W'),120);
+        scroll->ensureWidgetVisible(historyActivity); QTest::qWait(50); capture(window,"history-activity-1024x640");
         QVERIFY(window.close());
         auto loaded=store.load(); QVERIFY(loaded.ok); QCOMPARE(loaded.state.sessions.size(),1);
     }

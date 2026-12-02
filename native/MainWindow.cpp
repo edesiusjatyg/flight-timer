@@ -303,6 +303,12 @@ void MainWindow::createUi() {
     auto *brandDot = plainLabel(QStringLiteral("·"), QStringLiteral("brandAccent"));
     brandDot->setFixedWidth(18);
     headerLayout->addWidget(brandDot);
+    m_demoStatus = plainLabel(QStringLiteral("Mode Demo"));
+    m_demoStatus->setObjectName(QStringLiteral("demoStatus"));
+    m_demoStatus->setWordWrap(false);
+    m_demoStatus->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
+    m_demoStatus->setAccessibleName(QStringLiteral("Mode Demo aktif, tidak dihitung dalam statistik normal"));
+    headerLayout->addWidget(m_demoStatus);
     headerLayout->addStretch(1);
 
     auto makeNav = [header](const QString &text, const QString &name) {
@@ -679,6 +685,8 @@ void MainWindow::refreshFromController() {
 
 void MainWindow::refresh(const std::optional<Flight::Session> &snapshot) {
     m_displayedSession = snapshot;
+    m_demoStatus->setVisible(snapshot && snapshot->demo
+        && (hasLiveSession(snapshot) || (snapshot->status == Flight::Status::Completed && !m_showReadyAfterFinal)));
     m_routeActions->setVisible(m_page == Page::Routes);
     m_boardingActions->setVisible(m_page == Page::BoardingPass);
     refreshScene(snapshot);

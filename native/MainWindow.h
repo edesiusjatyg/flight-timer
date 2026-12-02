@@ -58,6 +58,7 @@ private:
     QPushButton *m_creditsNavButton = nullptr;
     QPushButton *m_creditsBackButton = nullptr;
     QLabel *m_statusLabel = nullptr;
+    QLabel *m_demoStatus = nullptr;
     QPushButton *m_retrySaveButton = nullptr;
 
     QLabel *m_sceneErrorLabel = nullptr;
