@@ -408,6 +408,8 @@ void MainWindow::createUi() {
     m_homeActivity = plainLabel(QString(), QStringLiteral("homeActivity"));
     m_homeActivity->setObjectName(QStringLiteral("mutedText"));
     homeRouteLayout->addWidget(m_homeRoute);
+    m_homeReference = plainLabel(QString(), QStringLiteral("homeReferenceDuration"));
+    homeRouteLayout->addWidget(m_homeReference);
     homeRouteLayout->addWidget(m_homeActivity);
     content->addWidget(homeRouteCard);
 
@@ -720,7 +722,10 @@ void MainWindow::refreshHome(const std::optional<Flight::Session> &snapshot) {
     const bool landed = snapshot && snapshot->status == Flight::Status::Completed && !m_showReadyAfterFinal;
     m_sessionActions->setVisible(live || (landed && m_page == Page::Home));
     const Flight::Route *route = (snapshot && (live || landed)) ? &snapshot->route : selectedRoute();
-    if (route) m_homeRoute->setText(routeCodes(*route) + QLatin1Char('\n') + routeCities(*route));
+    if (route) {
+        m_homeRoute->setText(routeCodes(*route) + QLatin1Char('\n') + routeCities(*route));
+        m_homeReference->setText(QStringLiteral("Durasi referensi: %1").arg(Flight::formatTime(route->durationSeconds * 1000)));
+    }
 
     m_homeNewButton->hide();
     m_homeResumeButton->hide();

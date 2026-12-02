@@ -110,6 +110,8 @@ private slots:
         auto start=window.findChild<QPushButton *>("startFlightButton"); QVERIFY(start);
         QTest::mouseClick(start,Qt::LeftButton);
         QVERIFY(controller.session().has_value()); QCOMPARE(controller.session()->targetMs,60000);
+        auto reference=window.findChild<QLabel *>("homeReferenceDuration"); QVERIFY(reference);
+        QVERIFY(reference->text().contains("01:35:00"));
         now=15000; controller.evaluate();
         const QString id=controller.session()->id;
         auto credits=button(window,"Credits"); QVERIFY(credits); QTest::mouseClick(credits,Qt::LeftButton);

@@ -70,6 +70,7 @@ private:
     QLabel *m_homeTitle = nullptr;
     QLabel *m_homeDescription = nullptr;
     QLabel *m_homeRoute = nullptr;
+    QLabel *m_homeReference = nullptr;
     QLabel *m_homeActivity = nullptr;
     QLabel *m_homeTimer = nullptr;
     QLabel *m_homeTimerCaption = nullptr;
