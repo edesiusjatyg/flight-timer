@@ -98,6 +98,9 @@ private:
     QPushButton *m_normalHistoryButton = nullptr;
     QPushButton *m_demoHistoryButton = nullptr;
     QWidget *m_historyRows = nullptr;
+    QWidget *m_sessionActions = nullptr;
+    QWidget *m_routeActions = nullptr;
+    QWidget *m_boardingActions = nullptr;
     QVBoxLayout *m_historyRowsLayout = nullptr;
     QLabel *m_statFocus = nullptr;
     QLabel *m_statCompleted = nullptr;

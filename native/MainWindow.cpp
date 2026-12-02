@@ -28,6 +28,8 @@
 #include <QStackedWidget>
 #include <QStyle>
 #include <QStringList>
+#include <QTextBoundaryFinder>
+#include <QScrollBar>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -101,6 +103,22 @@ QString cleanResourceText(QString value) {
     value.replace(QLatin1Char('\n'), QLatin1Char(' '));
     value.replace(QLatin1Char('\t'), QLatin1Char(' '));
     return value.simplified();
+}
+
+QString wrappedActivity(const QString &value) {
+    // Add display-only soft break opportunities without splitting emoji/graphemes.
+    // The original activity remains unchanged in the controller and file.
+    QString result;
+    QTextBoundaryFinder boundaries(QTextBoundaryFinder::Grapheme, value);
+    int previous = 0, run = 0;
+    for (int end = boundaries.toNextBoundary(); end >= 0; end = boundaries.toNextBoundary()) {
+        const QString cluster = value.mid(previous, end - previous);
+        result += cluster;
+        if (cluster.trimmed().isEmpty()) run = 0;
+        else if (++run == 16) { result += QChar(0x200b); run = 0; }
+        previous = end;
+    }
+    return result;
 }
 
 } // namespace
@@ -250,6 +268,7 @@ void MainWindow::createUi() {
         "QPushButton:disabled { color:#75878b; background:#101d22; border-color:#26353a; }"
         "QPushButton[kind=\"primary\"] { color:#062126; background:#72e0e2; border-color:#72e0e2; font-weight:700; }"
         "QPushButton[kind=\"primary\"]:hover { background:#a1f1ed; }"
+        "QPushButton[kind=\"primary\"]:disabled { color:#879b9e; background:#1b3036; border-color:#314951; }"
         "QPushButton[nav=\"true\"] { background:transparent; border-color:transparent; padding:8px 10px; }"
         "QPushButton[nav=\"true\"]:checked { color:#84e5e7; background:#122930; border-color:#27464e; }"
         "QLineEdit, QComboBox { background:#09171d; color:#ecf4f3; border:1px solid #354c53; border-radius:7px; padding:9px 10px; min-height:22px; selection-background-color:#26767a; }"
@@ -373,7 +392,6 @@ void MainWindow::createUi() {
     content->addWidget(m_homeTitle);
     m_homeDescription = plainLabel();
     m_homeDescription->setObjectName(QStringLiteral("homeDescription"));
-    content->addWidget(m_homeDescription);
 
     auto *homeRouteCard = card();
     auto *homeRouteLayout = new QVBoxLayout(homeRouteCard);
@@ -408,6 +426,7 @@ void MainWindow::createUi() {
     m_homePauseReason = plainLabel(QString(), QStringLiteral("pauseReason"));
     m_homePauseReason->setAlignment(Qt::AlignCenter);
     content->addWidget(m_homePauseReason);
+    content->addWidget(m_homeDescription);
 
     m_homeNewButton = makeButton(QStringLiteral("Mulai perjalanan"), QStringLiteral("newFlightButton"), QStringLiteral("primary"));
     m_homeResumeButton = makeButton(QStringLiteral("Lanjutkan perjalanan"), QStringLiteral("resumeFlightButton"), QStringLiteral("primary"));
@@ -415,10 +434,17 @@ void MainWindow::createUi() {
     m_homeCancelButton = makeButton(QStringLiteral("Akhiri sesi"), QStringLiteral("cancelFlightButton"));
     m_homeNextButton = makeButton(QStringLiteral("Perjalanan berikutnya"), QStringLiteral("nextFlightButton"), QStringLiteral("primary"));
     content->addWidget(m_homeNewButton);
-    content->addWidget(m_homeResumeButton);
-    content->addWidget(m_homePauseButton);
-    content->addWidget(m_homeCancelButton);
-    content->addWidget(m_homeNextButton);
+    // Session actions stay outside the scrolling content at the minimum window size.
+    m_sessionActions = new QWidget(sideFrame);
+    m_sessionActions->setObjectName(QStringLiteral("sessionActions"));
+    auto *sessionActionsLayout = new QHBoxLayout(m_sessionActions);
+    sessionActionsLayout->setContentsMargins(16, 8, 16, 12);
+    sessionActionsLayout->setSpacing(8);
+    sessionActionsLayout->addWidget(m_homeResumeButton, 1);
+    sessionActionsLayout->addWidget(m_homePauseButton, 1);
+    sessionActionsLayout->addWidget(m_homeCancelButton);
+    sessionActionsLayout->addWidget(m_homeNextButton, 1);
+    sideLayout->addWidget(m_sessionActions);
     m_homeStats = plainLabel(QString(), QStringLiteral("homeStatistics"));
     m_homeStats->setObjectName(QStringLiteral("mutedText"));
     content->addWidget(m_homeStats);
@@ -426,21 +452,20 @@ void MainWindow::createUi() {
 
     QWidget *routesPage = createPage(QStringLiteral("Pilih rute"),
                                      QStringLiteral("Tujuan mengikuti rute yang tersedia."), &content);
-    auto *routeForm = new QFormLayout;
-    routeForm->setLabelAlignment(Qt::AlignLeft);
     auto *originLabel = plainLabel(QStringLiteral("Bandara asal"), QStringLiteral("fieldLabel"));
     m_originCombo = new QComboBox;
     m_originCombo->setObjectName(QStringLiteral("routeOrigin"));
     m_originCombo->setAccessibleName(QStringLiteral("Bandara asal"));
     originLabel->setBuddy(m_originCombo);
-    routeForm->addRow(originLabel, m_originCombo);
+    content->addWidget(originLabel);
+    content->addWidget(m_originCombo);
     auto *destinationLabel = plainLabel(QStringLiteral("Tujuan yang tersedia"), QStringLiteral("fieldLabel"));
     m_destinationCombo = new QComboBox;
     m_destinationCombo->setObjectName(QStringLiteral("routeDestination"));
     m_destinationCombo->setAccessibleName(QStringLiteral("Tujuan penerbangan"));
     destinationLabel->setBuddy(m_destinationCombo);
-    routeForm->addRow(destinationLabel, m_destinationCombo);
-    content->addLayout(routeForm);
+    content->addWidget(destinationLabel);
+    content->addWidget(m_destinationCombo);
 
     auto *previewCard = card();
     auto *previewLayout = new QVBoxLayout(previewCard);
@@ -471,12 +496,14 @@ void MainWindow::createUi() {
     auto *demoHint = plainLabel(QStringLiteral("Sesi demo tidak dihitung dalam statistik normal."),
                                 QStringLiteral("mutedText"));
     content->addWidget(demoHint);
-    auto *routeButtons = new QHBoxLayout;
+    m_routeActions = new QWidget(sideFrame);
+    auto *routeButtons = new QHBoxLayout(m_routeActions);
+    routeButtons->setContentsMargins(16, 8, 16, 12);
     auto *routeBack = makeButton(QStringLiteral("Kembali"), QStringLiteral("routeBackButton"));
     auto *boardingButton = makeButton(QStringLiteral("Lihat boarding pass"), QStringLiteral("continueToBoardingButton"), QStringLiteral("primary"));
     routeButtons->addWidget(routeBack);
     routeButtons->addWidget(boardingButton, 1);
-    content->addLayout(routeButtons);
+    sideLayout->addWidget(m_routeActions);
     content->addStretch(1);
     connect(routeBack, &QPushButton::clicked, this, [this] { setPage(Page::Home); });
     connect(boardingButton, &QPushButton::clicked, this, [this] {
@@ -509,12 +536,14 @@ void MainWindow::createUi() {
     content->addWidget(boardingActivity);
     // Reuse the summary label for the activity in its own plainly rendered field.
     m_boardingActivityLabel = boardingActivity;
-    auto *boardingButtons = new QHBoxLayout;
+    m_boardingActions = new QWidget(sideFrame);
+    auto *boardingButtons = new QHBoxLayout(m_boardingActions);
+    boardingButtons->setContentsMargins(16, 8, 16, 12);
     auto *boardingBack = makeButton(QStringLiteral("Ubah rute"), QStringLiteral("boardingBackButton"));
     m_startButton = makeButton(QStringLiteral("Mulai penerbangan"), QStringLiteral("startFlightButton"), QStringLiteral("primary"));
     boardingButtons->addWidget(boardingBack);
     boardingButtons->addWidget(m_startButton, 1);
-    content->addLayout(boardingButtons);
+    sideLayout->addWidget(m_boardingActions);
     content->addStretch(1);
     connect(boardingBack, &QPushButton::clicked, this, [this] { setPage(Page::Routes); });
 
@@ -629,6 +658,8 @@ QWidget *MainWindow::createPage(const QString &title, const QString &subtitle,
 void MainWindow::setPage(Page page) {
     m_page = page;
     m_panelStack->setCurrentIndex(static_cast<int>(page));
+    if (auto *scroll = findChild<QScrollArea *>(QStringLiteral("contentScrollArea")))
+        scroll->verticalScrollBar()->setValue(0);
     updateNavigation();
     refreshFromController();
 }
@@ -648,6 +679,8 @@ void MainWindow::refreshFromController() {
 
 void MainWindow::refresh(const std::optional<Flight::Session> &snapshot) {
     m_displayedSession = snapshot;
+    m_routeActions->setVisible(m_page == Page::Routes);
+    m_boardingActions->setVisible(m_page == Page::BoardingPass);
     refreshScene(snapshot);
     refreshHome(snapshot);
     refreshRoutePreview();
@@ -677,6 +710,7 @@ void MainWindow::refreshScene(const std::optional<Flight::Session> &snapshot) {
 void MainWindow::refreshHome(const std::optional<Flight::Session> &snapshot) {
     const bool live = hasLiveSession(snapshot);
     const bool landed = snapshot && snapshot->status == Flight::Status::Completed && !m_showReadyAfterFinal;
+    m_sessionActions->setVisible(live || (landed && m_page == Page::Home));
     const Flight::Route *route = (snapshot && (live || landed)) ? &snapshot->route : selectedRoute();
     if (route) m_homeRoute->setText(routeCodes(*route) + QLatin1Char('\n') + routeCities(*route));
 
@@ -704,7 +738,9 @@ void MainWindow::refreshHome(const std::optional<Flight::Session> &snapshot) {
             : sessionStatusText(snapshot->status));
         m_homeTitle->setText(running ? QStringLiteral("Waktunya fokus.") : QStringLiteral("Perjalanan dijeda."));
         m_homeDescription->setText(snapshot->activity.isEmpty()
-            ? QStringLiteral("Satu perjalanan. Satu hal yang berarti.") : snapshot->activity);
+            ? QStringLiteral("Satu perjalanan. Satu hal yang berarti.")
+            : QStringLiteral("Aktivitas: %1").arg(wrappedActivity(snapshot->activity)));
+        m_homeDescription->setToolTip(snapshot->activity);
         m_homeTimer->setText(Flight::formatTime(remaining));
         m_homeTimerCaption->setText(running ? QStringLiteral("WAKTU FOKUS TERSISA")
                                             : QStringLiteral("WAKTU TERSISA · DIJEDA"));
@@ -726,17 +762,22 @@ void MainWindow::refreshHome(const std::optional<Flight::Session> &snapshot) {
         }
         m_homeCancelButton->show();
     } else if (landed && snapshot) {
-        m_homeEyebrow->setText(QStringLiteral("PENDARATAN SELESAI"));
+        m_homeEyebrow->setText(m_controller.hasUnsavedChanges()
+            ? QStringLiteral("PENDARATAN · BELUM TERSIMPAN") : QStringLiteral("PENDARATAN SELESAI"));
         m_homeTitle->setText(QStringLiteral("Tiba di tujuan."));
-        m_homeDescription->setText(snapshot->activity.isEmpty()
-            ? QStringLiteral("Penerbangan selesai. Waktu fokusmu tersimpan.")
-            : QStringLiteral("Selesai: %1").arg(snapshot->activity));
-        if (snapshot->demo) {
-            m_homeActivity->setText(QStringLiteral("Mode demo · tidak masuk statistik normal"));
+        m_homeDescription->setText(m_controller.hasUnsavedChanges()
+            ? QStringLiteral("Durasi tercapai. Hasil belum tersimpan; coba simpan lagi.")
+            : QStringLiteral("Penerbangan selesai. Waktu fokusmu tersimpan."));
+        m_homeDescription->setToolTip(QString());
+        if (snapshot->demo || !snapshot->activity.isEmpty()) {
+            m_homeActivity->setText((snapshot->demo ? QStringLiteral("Mode demo · tidak masuk statistik normal\n") : QString())
+                + (snapshot->activity.isEmpty() ? QString() : QStringLiteral("Aktivitas: %1").arg(wrappedActivity(snapshot->activity))));
+            m_homeActivity->setToolTip(snapshot->activity);
             m_homeActivity->show();
         }
         m_homeTimer->setText(QStringLiteral("00:00:00"));
-        m_homeTimerCaption->setText(QStringLiteral("WAKTU FOKUS TERCAPAI"));
+        m_homeTimerCaption->setText(m_controller.hasUnsavedChanges()
+            ? QStringLiteral("BELUM TERSIMPAN · COBA SIMPAN LAGI") : QStringLiteral("WAKTU FOKUS TERCAPAI"));
         m_homeProgress->setValue(1000);
         m_homeProgressText->setText(QStringLiteral("100% perjalanan · %1 · Fokus %2")
             .arg(distanceText(snapshot->route), Flight::formatTime(snapshot->activeMs)));
@@ -779,7 +820,8 @@ void MainWindow::refreshBoardingPass() {
         .arg(demo ? QStringLiteral("60 detik · Mode Demo") : durationText(route->durationSeconds)));
     m_boardingActivityLabel->setText(QStringLiteral("Aktivitas: %1")
         .arg(m_activityInput->text().trimmed().isEmpty()
-            ? QStringLiteral("Waktu untuk fokus") : m_activityInput->text().trimmed()));
+            ? QStringLiteral("Waktu untuk fokus") : wrappedActivity(m_activityInput->text().trimmed())));
+    m_boardingActivityLabel->setToolTip(m_activityInput->text().trimmed());
     m_boardingReference->setText(QStringLiteral("Durasi penerbangan referensi: %1. Durasi operasional dapat berbeda.\n%2")
         .arg(durationText(route->durationSeconds), route->durationBasis));
     m_startButton->setEnabled(!m_controller.hasUnsavedChanges());
@@ -845,7 +887,8 @@ void MainWindow::updateHistoryRows() {
             codes->setObjectName(QStringLiteral("routeCodes"));
             auto *cities = plainLabel(routeCities(session.route), QStringLiteral("historyCities"));
             auto *activity = plainLabel(session.activity.isEmpty()
-                ? QStringLiteral("Waktu untuk fokus") : session.activity, QStringLiteral("historyActivity"));
+                ? QStringLiteral("Waktu untuk fokus") : wrappedActivity(session.activity), QStringLiteral("historyActivity"));
+            activity->setToolTip(session.activity);
             auto *date = plainLabel(session.startedAt.toLocalTime().toString(QStringLiteral("dd MMM yyyy · HH:mm")),
                                     QStringLiteral("historyDate"));
             auto *duration = plainLabel(QStringLiteral("%1  /  %2")
@@ -894,6 +937,7 @@ void MainWindow::updateSaveControls() {
     if (m_homeNewButton) m_homeNewButton->setEnabled(!dirty);
     if (m_homeResumeButton) m_homeResumeButton->setEnabled(!dirty);
     if (m_startButton) m_startButton->setEnabled(!dirty);
+    if (m_homeNextButton) m_homeNextButton->setEnabled(!dirty);
 }
 
 void MainWindow::populateRoutePicker() {
@@ -982,6 +1026,8 @@ void MainWindow::startSelectedFlight() {
     }
     if (m_controller.startSession(route->id, m_activityInput->text().trimmed(), m_demoCheck->isChecked())) {
         m_showReadyAfterFinal = false;
+        setPage(Page::Home);
+    } else if (hasLiveSession(m_controller.session())) {
         setPage(Page::Home);
     }
 }

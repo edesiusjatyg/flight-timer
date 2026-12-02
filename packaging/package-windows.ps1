@@ -26,7 +26,6 @@ $stageDir = Join-Path $PSScriptRoot 'stage'
 $outputDir = Join-Path $PSScriptRoot 'out'
 $nsisVersion = '3.10'
 $nsisArchiveName = "nsis-$nsisVersion.zip"
-$nsisUrl = "https://downloads.sourceforge.net/project/nsis/NSIS%203/$nsisVersion/$nsisArchiveName"
 # SHA-256 published for this exact NSIS ZIP by the NSIS release-data project.
 $nsisSha256 = 'fcdce3229717a2a148e7cda0ab5bdb667f39d8fb33ede1da8dabc336bd5ad110'
 
@@ -137,8 +136,10 @@ foreach ($assetNotice in $assetNoticeFiles) {
 }
 
 $packagingTemp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
-$nsisDownload = Join-Path $packagingTemp $nsisArchiveName
-Invoke-WebRequest -Uri $nsisUrl -OutFile $nsisDownload
+$nsisDownload = Join-Path $PSScriptRoot "tools/$nsisArchiveName"
+if (-not (Test-Path -LiteralPath $nsisDownload -PathType Leaf)) {
+    throw "Pinned NSIS tool archive is missing: $nsisDownload"
+}
 $actualNsisSha256 = (Get-FileHash -LiteralPath $nsisDownload -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actualNsisSha256 -ne $nsisSha256) {
     throw "NSIS archive SHA-256 mismatch: $actualNsisSha256"

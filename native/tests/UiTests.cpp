@@ -10,6 +10,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QStackedWidget>
 #include <QPushButton>
 #include <QProcess>
@@ -17,6 +18,16 @@
 #include <QSurfaceFormat>
 #include <QTemporaryDir>
 #include <QtTest>
+
+class UiFailingStore final : public Flight::LocalStore {
+public:
+    using Flight::LocalStore::LocalStore;
+    bool fail = false;
+    bool save(const Flight::AppState &state,QString &error) override {
+        if(fail) { error="Injected completion write failure"; return false; }
+        return Flight::LocalStore::save(state,error);
+    }
+};
 
 class UiTests : public QObject {
     Q_OBJECT
@@ -89,6 +100,11 @@ private slots:
         auto board=window.findChild<QPushButton *>("continueToBoardingButton"); QVERIFY(board);
         QTest::mouseClick(board,Qt::LeftButton); QTest::qWait(50);
         capture(window,"boarding-1280x720");
+        window.resize(1024,640); QTest::qWait(50); capture(window,"boarding-1024x640");
+        auto boardingActivity=window.findChild<QLabel *>("boardingActivity"); QVERIFY(boardingActivity);
+        QCOMPARE(boardingActivity->text().count('W'),120);
+        QVERIFY(boardingActivity->text().contains(QChar(0x200b)));
+        window.resize(1280,720); QTest::qWait(50);
         auto start=window.findChild<QPushButton *>("startFlightButton"); QVERIFY(start);
         QTest::mouseClick(start,Qt::LeftButton);
         QVERIFY(controller.session().has_value()); QCOMPARE(controller.session()->targetMs,60000);
@@ -108,7 +124,21 @@ private slots:
         auto stack=window.findChild<QStackedWidget *>("contentPages"); QVERIFY(stack);
         auto scroll=window.findChild<QScrollArea *>("contentScrollArea"); QVERIFY(scroll);
         QVERIFY2(stack->width()<=scroll->viewport()->width(),"Long activity must not widen and clip all panels");
+        for(const auto &name:{"pauseFlightButton","cancelFlightButton"}) {
+            auto action=window.findChild<QPushButton *>(name); QVERIFY(action);
+            QVERIFY(action->isVisible());
+            QVERIFY2(window.rect().contains(QRect(action->mapTo(&window,QPoint()),action->size())),"Flight action must fit in the window");
+            QVERIFY(!action->visibleRegion().isEmpty());
+        }
+        auto activityDescription=window.findChild<QLabel *>("homeDescription"); QVERIFY(activityDescription);
+        QCOMPARE(activityDescription->text().count('W'),120);
+        QVERIFY(activityDescription->text().contains(QChar(0x200b)));
+        scroll->ensureWidgetVisible(activityDescription); QTest::qWait(50); capture(window,"flight-activity-1024x640");
+        scroll->verticalScrollBar()->setValue(0);
         QVERIFY(controller.pauseSession()); const auto paused=controller.session()->activeMs;
+        capture(window,"paused-1024x640");
+        auto resume=window.findChild<QPushButton *>("resumeFlightButton"); QVERIFY(resume);
+        QVERIFY(!resume->visibleRegion().isEmpty());
         now+=100000; controller.evaluate(); QCOMPARE(controller.session()->activeMs,paused);
         auto settings=button(window,"Pengaturan"); QVERIFY(settings); QTest::mouseClick(settings,Qt::LeftButton);
         capture(window,"settings-1024x640");
@@ -117,6 +147,7 @@ private slots:
         QCOMPARE(controller.session()->status,Flight::Status::Completed);
         QCOMPARE(controller.stats().focusMs,0);
         capture(window,"landing-1024x640");
+        auto next=window.findChild<QPushButton *>("nextFlightButton"); QVERIFY(next); QVERIFY(!next->visibleRegion().isEmpty());
         auto history=button(window,"Riwayat"); QVERIFY(history); QTest::mouseClick(history,Qt::LeftButton);
         capture(window,"history-1024x640");
         auto demoHistory=window.findChild<QPushButton *>("historyDemoButton"); QVERIFY(demoHistory);
@@ -126,8 +157,35 @@ private slots:
         QVERIFY(window.close());
         auto loaded=store.load(); QVERIFY(loaded.ok); QCOMPARE(loaded.state.sessions.size(),1);
     }
+    void completionSaveFailureNeverClaimsSuccess() {
+        for(const auto &activity:{QString(),QStringLiteral("Finish report")}) {
+            QTemporaryDir directory; UiFailingStore store(directory.path()); qint64 now=0;
+            Flight::SessionController controller(store,catalog,nullptr,[&](){return now;});
+            MainWindow window(controller,catalog);
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+            window.setWindowFlag(Qt::X11BypassWindowManagerHint,true);
+#endif
+            QVERIFY(controller.initialize({})); window.resize(1024,640); window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window)); window.resize(1024,640);
+            QVERIFY(controller.startSession("CGK-SUB",activity,false));
+            store.fail=true; now=controller.session()->targetMs; controller.evaluate();
+            QVERIFY(controller.hasUnsavedChanges()); QCOMPARE(controller.session()->status,Flight::Status::Completed);
+            auto description=window.findChild<QLabel *>("homeDescription"); QVERIFY(description);
+            QVERIFY(description->text().contains("belum tersimpan"));
+            auto next=window.findChild<QPushButton *>("nextFlightButton"); QVERIFY(next); QVERIFY(!next->isEnabled());
+            auto retry=window.findChild<QPushButton *>("retrySaveButton"); QVERIFY(retry); QVERIFY(retry->isEnabled());
+            QTest::qWait(50); capture(window,activity.isEmpty()?"save-failure-empty":"save-failure-activity");
+            const auto stats=controller.stats();
+            store.fail=false; QTest::mouseClick(retry,Qt::LeftButton);
+            QVERIFY(!controller.hasUnsavedChanges()); QVERIFY(next->isEnabled());
+            QVERIFY(!description->text().contains("belum tersimpan"));
+            QCOMPARE(controller.stats().focusMs,stats.focusMs); QCOMPARE(controller.stats().completed,1);
+            QCOMPARE(store.load().state.sessions.size(),1); QVERIFY(window.close());
+        }
+    }
     void actualProcessRecoveryAndSingleWriter() {
-        QTemporaryDir directory;
+        QTemporaryDir directory(QDir::tempPath()+QString::fromUtf8("/Flight Timer café-XXXXXX"));
+        QVERIFY(directory.isValid());
         Flight::LocalStore store(directory.path()); Flight::AppState seed;
         Flight::Session session; session.id="process-recovery-session"; session.route=catalog.routes().first();
         session.targetMs=60000; session.activeMs=5000; session.demo=true; session.status=Flight::Status::Running;
@@ -140,17 +198,18 @@ private slots:
 #endif
             ;
         QProcess first;
+        first.setWorkingDirectory(directory.path());
         first.start(executable,{"--data-dir",directory.path()}); QVERIFY(first.waitForStarted(10000));
         QTRY_VERIFY_WITH_TIMEOUT(store.load().state.revision>=2,10000);
         QCOMPARE(store.load().state.sessions.first().status,Flight::Status::Paused);
         QCOMPARE(store.load().state.sessions.first().activeMs,5000);
         const auto revision=store.load().state.revision;
-        QProcess second; second.start(executable,{"--data-dir",directory.path()});
+        QProcess second; second.setWorkingDirectory(directory.path()); second.start(executable,{"--data-dir",directory.path()});
         QVERIFY(second.waitForStarted(10000)); QVERIFY(second.waitForFinished(10000));
         QCOMPARE(second.exitCode(),0); QCOMPARE(store.load().state.revision,revision);
         QCOMPARE(first.state(),QProcess::Running);
         first.kill(); QVERIFY(first.waitForFinished(10000));
-        QProcess reopened; reopened.start(executable,{"--data-dir",directory.path()});
+        QProcess reopened; reopened.setWorkingDirectory(directory.path()); reopened.start(executable,{"--data-dir",directory.path()});
         QVERIFY(reopened.waitForStarted(10000)); QTRY_VERIFY_WITH_TIMEOUT(store.load().state.revision>revision,10000);
         QCOMPARE(store.load().state.sessions.first().activeMs,5000);
         QCOMPARE(store.load().state.sessions.first().status,Flight::Status::Paused);
