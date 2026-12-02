@@ -1,0 +1,111 @@
+name: Windows x64 build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install CMake 3.31.6
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'cmake-3.31.6-windows-x86_64.zip'
+          $url = 'https://github.com/Kitware/CMake/releases/download/v3.31.6/cmake-3.31.6-windows-x86_64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $expected = 'd163cd3ab4959b0a53fa8988f2ddbd2e6c501658201e6a154386bad9dbe4f836'
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "CMake archive SHA-256 mismatch: $actual" }
+          $installDir = Join-Path $env:RUNNER_TEMP 'cmake-3.31.6'
+          Expand-Archive -LiteralPath $archive -DestinationPath $installDir -Force
+          $cmakeBin = Join-Path $installDir 'cmake-3.31.6-windows-x86_64\bin'
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $cmakeBin
+          & (Join-Path $cmakeBin 'cmake.exe') --version
+
+      - name: Install Qt 6.8.3 for MSVC 2022 x64
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          aqtversion: '==3.3.0'
+          py7zrversion: '==1.1.4'
+          cache: false
+          set-env: true
+
+      - name: Verify toolchain
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (cmake --version | Select-Object -First 1)
+          if ($version -ne 'cmake version 3.31.6') { throw "Unexpected CMake: $version" }
+          if (-not $env:QT_ROOT_DIR) { throw 'install-qt-action did not set QT_ROOT_DIR' }
+          if (-not (Test-Path (Join-Path $env:QT_ROOT_DIR 'bin\windeployqt.exe'))) { throw 'Qt windeployqt.exe is missing' }
+          Write-Host "Qt root: $env:QT_ROOT_DIR"
+
+      - name: Configure x64 Release build
+        shell: pwsh
+        run: >-
+          cmake -S . -B packaging/build -G "Visual Studio 17 2022" -A x64
+          -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+          -DCMAKE_DISABLE_FIND_PACKAGE_assimp=TRUE
+          -DFLIGHT_FETCH_ASSIMP=ON
+          -DFLIGHT_GUI_TESTS=OFF
+          -DBUILD_TESTING=ON
+
+      - name: Build FlightTimerApp and flightcore_tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path packaging/test-results | Out-Null
+          cmake --build packaging/build --config Release --parallel 2 2>&1 | Tee-Object -FilePath packaging/test-results/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run CTest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $buildDir = Join-Path $env:GITHUB_WORKSPACE 'packaging/build'
+          $junitPath = Join-Path $env:GITHUB_WORKSPACE 'packaging/test-results/ctest-results.xml'
+          ctest --test-dir $buildDir -C Release --output-on-failure --output-junit $junitPath 2>&1 | Tee-Object -FilePath packaging/test-results/ctest.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage and package portable executable
+        shell: pwsh
+        run: >-
+          ./packaging/package-windows.ps1
+          -BuildDir packaging/build
+          -QtBinDir "$env:QT_ROOT_DIR\bin"
+
+      - name: Upload portable FlightTimer.exe and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: FlightTimer-portable-windows-x64
+          path: |
+            packaging/out/FlightTimer.exe
+            packaging/out/FlightTimer.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload deployment and test diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: FlightTimer-windows-diagnostics
+          path: |
+            packaging/out/FlightTimer-native-win64.zip
+            packaging/test-results/**
+          if-no-files-found: warn
+          retention-days: 30
