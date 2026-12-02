@@ -76,6 +76,7 @@ if (-not $vsInstall) { throw 'Could not locate the Visual Studio 2022 x64 C++ to
 $msvcRoot = Join-Path $vsInstall 'VC\Redist\MSVC'
 $crtCandidates = @(
     Get-ChildItem -LiteralPath $msvcRoot -Directory |
+        Where-Object { $_.Name -match '^\d+\.\d+(\.\d+){0,2}$' } |
         Sort-Object { [version]$_.Name } -Descending |
         ForEach-Object { Join-Path $_.FullName 'x64\Microsoft.VC143.CRT' } |
         Where-Object { Test-Path -LiteralPath $_ -PathType Container }
@@ -135,13 +136,14 @@ foreach ($assetNotice in $assetNoticeFiles) {
     Copy-Item -LiteralPath $assetNotice.FullName -Destination $destination -Force
 }
 
-$nsisDownload = Join-Path $env:RUNNER_TEMP $nsisArchiveName
+$packagingTemp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
+$nsisDownload = Join-Path $packagingTemp $nsisArchiveName
 Invoke-WebRequest -Uri $nsisUrl -OutFile $nsisDownload
 $actualNsisSha256 = (Get-FileHash -LiteralPath $nsisDownload -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actualNsisSha256 -ne $nsisSha256) {
     throw "NSIS archive SHA-256 mismatch: $actualNsisSha256"
 }
-$nsisRoot = Join-Path $env:RUNNER_TEMP "nsis-$nsisVersion"
+$nsisRoot = Join-Path $packagingTemp "nsis-$nsisVersion"
 Remove-Item -LiteralPath $nsisRoot -Recurse -Force -ErrorAction SilentlyContinue
 Expand-Archive -LiteralPath $nsisDownload -DestinationPath $nsisRoot -Force
 $nsisInstall = Join-Path $nsisRoot "nsis-$nsisVersion"
@@ -157,7 +159,9 @@ if ($runtimeLicense) {
 }
 
 $dumpbin = Join-Path $vsInstall 'VC\Tools\MSVC'
-$toolsetDir = Get-ChildItem -LiteralPath $dumpbin -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+$toolsetDir = Get-ChildItem -LiteralPath $dumpbin -Directory |
+    Where-Object { $_.Name -match '^\d+\.\d+(\.\d+){0,2}$' } |
+    Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 if (-not $toolsetDir) { throw "MSVC toolset directory not found under $dumpbin" }
 $dumpbin = Join-Path $toolsetDir.FullName 'bin\Hostx64\x64\dumpbin.exe'
 if (-not (Test-Path -LiteralPath $dumpbin -PathType Leaf)) { throw "dumpbin.exe not found: $dumpbin" }

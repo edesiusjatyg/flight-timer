@@ -97,6 +97,6 @@ single-file acceptance criteria.
 ## Credits status
 
 The current bundled Credits data contains four placeholder name/NIM entries.
-Real names are deferred to the project team. This is a known acceptance blocker:
-AC-27 and the Credits checks above must remain unpassed until all four entries
-are replaced with the actual members and the packaged app is checked on Windows.
+Real names are deferred to the project team by the user's explicit instruction.
+The four-placeholder implementation is intentional. The original PRD's final-name
+check remains deferred until the team replaces the entries and checks the package.
