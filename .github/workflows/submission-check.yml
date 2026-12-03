@@ -1,0 +1,76 @@
+name: Submission Windows launch check
+on:
+  push:
+    branches: [delivery/submission-v5.1]
+    paths: [.github/workflows/submission-check.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  launch:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - name: Download and check exact portable artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          Invoke-WebRequest -Uri 'https://api.github.com/repos/edesiusjatyg/flight-timer/actions/artifacts/15680201866/zip' -Headers $headers -OutFile artifact.zip
+          Expand-Archive artifact.zip -DestinationPath app
+          $actual = (Get-FileHash app/FlightTimer.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne '1b09db51cc90fb91543360927c86d50ecfb9cddc46b0bdd522f999c3078aa236') { throw 'EXE checksum mismatch' }
+      - name: Start portable launcher and close native window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $launcher = Start-Process -FilePath (Resolve-Path app/FlightTimer.exe) -PassThru
+          $native = $null
+          for ($i=0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 1
+            $native = Get-Process FlightTimerApp -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($native) { $native.Refresh(); if ($native.MainWindowHandle -ne 0) { break } }
+            $launcher.Refresh()
+            if ($launcher.HasExited) { throw "Launcher exited early: $($launcher.ExitCode)" }
+          }
+          if (-not $native -or $native.MainWindowHandle -eq 0) { throw 'Native application did not open a window' }
+          Start-Sleep -Seconds 5
+          $native.Refresh()
+          if ($native.HasExited) { throw 'Native application crashed during startup' }
+          $window = [System.Windows.Automation.AutomationElement]::FromHandle($native.MainWindowHandle)
+          $elements = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+          $names = @($elements | ForEach-Object { $_.Current.Name } | Where-Object { $_ })
+          $names | Out-File ui-text.txt -Encoding utf8
+          if (($names -join "`n") -notmatch 'Pilih tujuan') { throw 'Home screen not found; inspect ui-text.txt' }
+          $sceneError = (($names -join "`n") -match 'Scene tidak tersedia|Model pesawat belum tersedia')
+          $title = $native.MainWindowTitle
+          if (-not $native.CloseMainWindow()) { throw 'Could not request normal window close' }
+          if (-not $native.WaitForExit(15000)) { throw 'Native application did not close cleanly' }
+          if (-not $launcher.WaitForExit(15000)) { throw 'Portable launcher did not exit after the native window closed' }
+          $profile = Join-Path $env:APPDATA 'FlightTimer/FlightTimer/app-data/state.json'
+          if (-not (Test-Path $profile)) { throw "Local profile not found: $profile" }
+          $state = Get-Content $profile -Raw | ConvertFrom-Json
+          $report = [ordered]@{
+            source_commit='20c785524eda56c90d4cc1fae69dc4f6d02b7b06'; artifact_id=15680201866
+            exe_sha256='1b09db51cc90fb91543360927c86d50ecfb9cddc46b0bdd522f999c3078aa236'
+            os=(Get-CimInstance Win32_OperatingSystem).Caption; window_title=$title
+            home_screen_found=$true; native_exit_code=$native.ExitCode; launcher_exit_code=$launcher.ExitCode
+            profile_created=$true; profile_schema=$state.schema_version; scene_error_visible=$sceneError
+            scope='Portable launcher startup, home UI, normal close and local profile. Physical GPU, sleep/resume and whole-app offline acceptance remain untested.'
+          }
+          $report | ConvertTo-Json | Out-File windows-launch-report.json -Encoding utf8
+          $report | ConvertTo-Json
+          if ($native.ExitCode -ne 0 -or $launcher.ExitCode -ne 0) { throw 'Nonzero application exit code' }
+      - name: Upload launch evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: FlightTimer-submission-launch-evidence
+          path: |
+            windows-launch-report.json
+            ui-text.txt
+          if-no-files-found: warn
