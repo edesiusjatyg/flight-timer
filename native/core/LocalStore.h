@@ -15,7 +15,7 @@ public:
     bool archiveAndReset(QString &error);
     QString directory() const { return m_directory; }
 protected:
-    // A narrow I/O boundary lets tests fail backup and primary commits separately.
+
     virtual bool writeFile(const QString &path, const QByteArray &bytes, QString &error);
 private:
     QString m_directory;

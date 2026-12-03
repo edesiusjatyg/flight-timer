@@ -14,15 +14,15 @@ machine details below after testing the downloaded artifact.
 
 ## Package to test
 
-**A fresh v5.1 Windows build is required.** The links below identify the older v4
-baseline, before the redesign, final Credits, Tevy model and custom durations.
-Replace this record with the new run/commit/checksum before final acceptance.
+Current v5.1 package, including the redesign, final Credits, Tevy model and
+custom-duration selection:
 
-- [Portable package](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410/artifacts/15585417307)
-- [Successful build](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410)
-- Source: `0d69eaf890ad2e11f21a2668577d7f21768f9a94`
-- SHA-256: `c75332c4b62e96802e5da05d9131e34abb16466ecc1889d4dd83593b93c3549f`
-- [Diagnostic deployment](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410/artifacts/15585189967)
+- [Portable package](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649/artifacts/15673386841)
+- [Successful build](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649)
+- Source: `6fb15f83f853b416f8ab82221be1c3fc1acba337`
+- SHA-256: `83b9f503c1dda4665a20e29c408e2bdf2b6857655eaf4e4ce41a1a6f8db19fb3`
+- [Diagnostic deployment](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649/artifacts/15673156139)
+- Local executable: `dist/windows-v5.1/FlightTimer.exe`
 
 The executable's checksum and native x64/runtime inventory were checked after
 download. CI success does not establish the manual checks below.
@@ -88,8 +88,8 @@ download. CI success does not establish the manual checks below.
   the session remains paused without gaining sleep time.
 - [ ] Change the Windows clock while paused/running and confirm focus duration
   remains based on elapsed monotonic time.
-- [ ] In a rebuilt package, open Credits and confirm the four supplied final
-  names and NIMs below. The linked older Windows package still has placeholders.
+- [ ] Open Credits and confirm the four supplied final
+  names and NIMs below.
   Open and close Credits during a session and confirm session state remains correct.
 - [ ] Restart Windows and confirm the saved profile and history remain usable.
 
@@ -125,5 +125,5 @@ The current source and rebuilt Linux app contain the supplied final entries:
 - Bagas Aditha Pratama - 245150207111030
 - Yoga Kurniawan - 245150200111012
 
-The Linux GUI passed an exact-text check. The Windows artifact linked above
-predates this update; rebuild it before checking the final Credits on Windows.
+The Linux GUI passed an exact-text check. The current Windows artifact bundles these entries; their Windows display and
+navigation still need a manual check.

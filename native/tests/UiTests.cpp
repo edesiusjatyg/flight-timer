@@ -77,8 +77,8 @@ private slots:
         Flight::SessionController controller(store,catalog,nullptr,[&](){return now;});
         MainWindow window(controller,catalog);
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
-        // The host desktop may tile windows to a narrower screen. Test the actual
-        // target client sizes without altering the user's window-manager settings.
+
+
         window.setWindowFlag(Qt::X11BypassWindowManagerHint,true);
 #endif
         auto scene=window.findChild<FlightSceneWidget *>(); QVERIFY(scene);
@@ -258,8 +258,8 @@ private slots:
         QCOMPARE(target->text(),QStringLiteral("Durasi penerbangan: 25 menit"));
         captureAt(window,QSize(1024,640),"boarding-custom-1024x640");
         auto start=window.findChild<QPushButton *>("startFlightButton"); QVERIFY(start);
-        // The Linux harness bypasses the window manager for fixed-size captures;
-        // activate the Qt window explicitly before exercising keyboard focus.
+
+
         QApplication::setActiveWindow(&window);
         auto demo=window.findChild<QCheckBox *>("demoModeCheck"); QVERIFY(demo);
         demo->setFocus(); QTRY_VERIFY(demo->hasFocus());
@@ -376,8 +376,8 @@ private slots:
         window.setWindowFlag(Qt::X11BypassWindowManagerHint,true);
 #endif
         auto scene=window.findChild<FlightSceneWidget *>(); QVERIFY(scene);
-        // Exercise the actual context-validation branch with a compatibility
-        // context, rather than replacing the renderer's validation result.
+
+
         QSurfaceFormat incompatible; incompatible.setRenderableType(QSurfaceFormat::OpenGL);
         incompatible.setVersion(2,1); incompatible.setProfile(QSurfaceFormat::CompatibilityProfile);
         incompatible.setDepthBufferSize(24); scene->setFormat(incompatible);

@@ -1,0 +1,146 @@
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  1>Checking Build System
+  Automatic MOC for target flightcore
+  Building Custom Rule D:/a/flight-timer/flight-timer/CMakeLists.txt
+  Automatic MOC for target zlibstatic
+  Types.cpp
+  Building Custom Rule D:/a/flight-timer/flight-timer/packaging/build/_deps/assimp-src/contrib/zlib/CMakeLists.txt
+  adler32.c
+  compress.c
+  crc32.c
+  deflate.c
+  gzclose.c
+  gzlib.c
+  gzread.c
+  gzwrite.c
+  inflate.c
+  infback.c
+  inftrees.c
+  inffast.c
+  trees.c
+  uncompr.c
+  zutil.c
+  mocs_compilation_Release.cpp
+  zlibstatic.vcxproj -> D:\a\flight-timer\flight-timer\packaging\build\_deps\assimp-build\contrib\zlib\Release\zlibstatic.lib
+  Automatic MOC for target assimp
+  Building Custom Rule D:/a/flight-timer/flight-timer/packaging/build/_deps/assimp-src/code/CMakeLists.txt
+  Assimp.cpp
+  CInterfaceIOWrapper.cpp
+  Compression.cpp
+  BaseImporter.cpp
+  BaseProcess.cpp
+  RouteCatalog.cpp
+  PostStepRegistry.cpp
+  ImporterRegistry.cpp
+  DefaultIOStream.cpp
+  IOSystem.cpp
+  DefaultIOSystem.cpp
+  ZipArchiveIOSystem.cpp
+  Importer.cpp
+  SGSpatialSort.cpp
+  VertexTriangleAdjacency.cpp
+  SpatialSort.cpp
+  LocalStore.cpp
+  SceneCombiner.cpp
+  ScenePreprocessor.cpp
+  SkeletonMeshBuilder.cpp
+  StandardShapes.cpp
+  TargetAnimation.cpp
+  RemoveComments.cpp
+  Subdivision.cpp
+  scene.cpp
+  Bitmap.cpp
+  Version.cpp
+  CreateAnimMesh.cpp
+  SessionController.cpp
+  simd.cpp
+  material.cpp
+  AssertHandler.cpp
+  Exceptional.cpp
+  Base64.cpp
+  GeometryUtils.cpp
+  DefaultLogger.cpp
+  Exporter.cpp
+  AssimpCExport.cpp
+  CalcTangentsProcess.cpp
+  ComputeUVMappingProcess.cpp
+  ConvertToLHProcess.cpp
+  mocs_compilation_Release.cpp
+  EmbedTexturesProcess.cpp
+  FindDegenerates.cpp
+  FindInstancesProcess.cpp
+  FindInvalidDataProcess.cpp
+  FixNormalsStep.cpp
+  DropFaceNormalsProcess.cpp
+  GenFaceNormalsProcess.cpp
+  GenVertexNormalsProcess.cpp
+  Generating Code...
+  PretransformVertices.cpp
+  ImproveCacheLocality.cpp
+  JoinVerticesProcess.cpp
+  LimitBoneWeightsProcess.cpp
+  RemoveRedundantMaterials.cpp
+  RemoveVCProcess.cpp
+  SortByPTypeProcess.cpp
+  SplitLargeMeshes.cpp
+  TextureTransform.cpp
+  TriangulateProcess.cpp
+  ValidateDataStructure.cpp
+  flightcore.vcxproj -> D:\a\flight-timer\flight-timer\packaging\build\Release\flightcore.lib
+  OptimizeGraph.cpp
+  OptimizeMeshes.cpp
+  DeboneProcess.cpp
+  Automatic MOC for target flightcore_tests
+  ProcessHelper.cpp
+  MakeVerboseFormat.cpp
+  ScaleProcess.cpp
+  ArmaturePopulate.cpp
+  GenBoundingBoxesProcess.cpp
+  SplitByBoneCountProcess.cpp
+  MaterialSystem.cpp
+  STEPFileReader.cpp
+  STEPFileEncoding.cpp
+  glTFCommon.cpp
+  glTFImporter.cpp
+  glTF2Importer.cpp
+  shapes.cc
+  advancing_front.cc
+  cdt.cc
+  sweep.cc
+  sweep_context.cc
+  clipper.cpp
+  OpenDDLParser.cpp
+  DDLNode.cpp
+  OpenDDLCommon.cpp
+  OpenDDLExport.cpp
+  Value.cpp
+  OpenDDLStream.cpp
+  o3dgcArithmeticCodec.cpp
+  o3dgcDynamicVectorDecoder.cpp
+  o3dgcDynamicVectorEncoder.cpp
+  o3dgcTools.cpp
+  1>Automatic RCC for native/resources.qrc
+  o3dgcTriangleFans.cpp
+  mocs_compilation_Release.cpp
+  Building Custom Rule D:/a/flight-timer/flight-timer/CMakeLists.txt
+  CoreTests.cpp
+  ioapi.c
+  unzip.c
+  assimp.vcxproj -> D:\a\flight-timer\flight-timer\packaging\build\_deps\assimp-build\lib\Release\assimp-vc143-mt.lib
+  Automatic MOC for target FlightTimerApp
+  1>Automatic RCC for native/resources.qrc
+  Building Custom Rule D:/a/flight-timer/flight-timer/CMakeLists.txt
+  main.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  qrc_resources.cpp
+  MainWindow.cpp
+  flightcore_tests.vcxproj -> D:\a\flight-timer\flight-timer\packaging\build\Release\flightcore_tests.exe
+  FlightSceneWidget.cpp
+  ModelLoader.cpp
+  mocs_compilation_Release.cpp
+  Generating Code...
+  qrc_resources.cpp
+  FlightTimerApp.vcxproj -> D:\a\flight-timer\flight-timer\packaging\build\Release\FlightTimerApp.exe
+  Building Custom Rule D:/a/flight-timer/flight-timer/CMakeLists.txt

@@ -26,7 +26,6 @@ $stageDir = Join-Path $PSScriptRoot 'stage'
 $outputDir = Join-Path $PSScriptRoot 'out'
 $nsisVersion = '3.10'
 $nsisArchiveName = "nsis-$nsisVersion.zip"
-# SHA-256 published for this exact NSIS ZIP by the NSIS release-data project.
 $nsisSha256 = 'fcdce3229717a2a148e7cda0ab5bdb667f39d8fb33ede1da8dabc336bd5ad110'
 
 if (-not (Test-Path -LiteralPath $appExe -PathType Leaf)) {
@@ -65,7 +64,6 @@ if ($debugDlls.Count -gt 0) {
     throw "Debug runtime DLLs were staged: $($debugDlls.FullName -join ', ')"
 }
 
-# Use only the official x64 CRT files shipped in the Visual Studio redistributable tree.
 $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
 $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
 if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw "vswhere.exe not found: $vswhere" }
@@ -106,9 +104,6 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'licenses\THIRD-PARTY-NOTICES.md
 Copy-Item -LiteralPath $assimpLicense -Destination (Join-Path $licenseDir 'Assimp-LICENSE.txt')
 Copy-Item -LiteralPath $fontLicense -Destination (Join-Path $licenseDir 'Manrope-OFL-1.1.txt')
 
-# Carry asset provenance and license files into the diagnostic tree, preserving
-# their native/assets-relative paths. Require a notice identifying the imported
-# aircraft so the model is never packaged without its provenance material.
 $assetsRoot = Join-Path $repositoryRoot 'native\assets'
 $assetNoticeFiles = @(
     Get-ChildItem -LiteralPath $assetsRoot -File -Recurse |

@@ -1,4 +1,4 @@
-// Run against a disposable database only. DATABASE_URL must match the running app.
+
 import { loadEnvConfig } from "@next/env";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -113,7 +113,7 @@ async function main() {
   assert.equal((await a.call("stats")).completed, 0);
   assert.equal((await a.call("stats")).focus_ms, 0);
   assert.equal((await a.call("history")).length, 1);
-  // Normal durations cannot be overridden and partial cancellation counts once.
+
   s = await a.call("focus/start", {
     route_id: "SIN-NGO",
     target_ms: 1000,
@@ -132,7 +132,7 @@ async function main() {
   assert.equal(repeated.accumulated_active_ms, s.accumulated_active_ms);
   assert.equal((await a.call("stats")).focus_ms, s.accumulated_active_ms);
   assert.equal((await b.call("history")).length, 0);
-  // Simultaneous starts serialize to one active session.
+
   const starts = await Promise.allSettled([
     a.call("focus/start", { route_id: "CGK-SUB", request_key: key() }),
     a.call("focus/start", { route_id: "CGK-SUB", request_key: key() }),

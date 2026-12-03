@@ -22,7 +22,7 @@ if(NOT assimp_FOUND)
   set(ASSIMP_BUILD_ALL_EXPORTERS_BY_DEFAULT OFF CACHE BOOL "" FORCE)
   set(ASSIMP_BUILD_ZLIB ON CACHE BOOL "" FORCE)
   set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-  # Assimp 5.4.3, immutable source archive; checksum verified during implementation.
+
   FetchContent_Declare(assimp
     URL https://codeload.github.com/assimp/assimp/tar.gz/c35200e38ea8f058812b83de2ef32c6093b0ece2
     URL_HASH SHA256=300fd8614af364bc750706c2b33cb66dee2d99eeb5e10f38cc979ddc9b80051a

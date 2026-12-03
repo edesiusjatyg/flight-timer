@@ -18,10 +18,15 @@ The UI uses one “Durasi penerbangan” value. Custom and original durations sh
 normal statistics, while Demo remains separately labelled. Source/asset license
 and checksum records are in `native/assets/AIRPLANE_LICENSE.md` and `ASSETS.md`.
 
-Windows offline launch, physical GPU performance, sleep/resume, and a current
-portable package remain unverified. See `docs/WINDOWS-TEST.md`.
+Windows offline launch, physical GPU performance, sleep/resume, remain unverified. A current
+portable package has now been built and inspected. See `docs/WINDOWS-TEST.md`.
 
 `visual-review.md` records the four material findings; `visual-verdict.md` scores
 all four resolved with disposition ship, limited to that fix batch. Booking
 duration stays pinned, keyboard focus is explicit, and failure banners use one
 concise Indonesian message. No Windows readiness is implied.
+
+`windows-package.json`, `windows-ctest.log` and `windows-build.log` record the
+current GitHub Actions build from user commit 6fb15f8. Core CTest passed and the
+downloaded portable executable matches its checksum. Package inspection is
+separate from the pending manual Windows checks.

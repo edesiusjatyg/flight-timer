@@ -43,7 +43,7 @@ async function handle(req: Request) {
     if (mut && ["auth/login", "auth/register"].includes(path)) {
       const input = credentials.parse(body);
       const normalized = input.username.toLowerCase();
-      // A database-backed username bucket avoids trusting spoofable forwarding headers.
+
       const bucket = tokenHash(normalized);
       await transaction(async (c) => {
         await c.query(

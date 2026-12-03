@@ -6,8 +6,8 @@ Replace the incumbent interface with a full FocusFlight-inspired desktop design,
 using its official dark Mac demo as the user's chosen visual reference. Rebuild
 booking, boarding, in-flight, arrival, history/statistics, settings and Credits;
 preserve the PRD's offline architecture, monotonic controller and persistence.
-Verify the Linux build and rendered flows at 1280×720 and 1024×640. Keep Windows
-package identity separate until it can be rebuilt. The goal service refused a
+Verify the Linux build and rendered flows at 1280×720 and 1024×640. Record the Windows
+package identity and keep manual target-machine verification separate. The goal service refused a
 second goal while the existing app-completion goal is unfinished; this is the
 current work milestone under that objective.
 
@@ -30,11 +30,13 @@ profile lock/activation; direct OpenGL globe/route/markers; imported GLB plane;
 local font/shaders/catalog; route, boarding, flight, landing, history, statistics,
 settings and Credits screens; Windows power events; single-file NSIS packaging.
 
-The published Windows production source is commit
-`0d69eaf890ad2e11f21a2668577d7f21768f9a94` on `codex/flight-timer-v4-native`.
-[Run 46842394410](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410)
-compiled the app, passed core CTest, and produced the portable exe and diagnostic
-ZIP. Main remains unchanged. Local artifacts are in `dist/windows`.
+The current Windows source is the user's commit
+`6fb15f83f853b416f8ab82221be1c3fc1acba337` on main.
+[Run 47006522649](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649) compiled the native app, passed core CTest and produced
+the portable package. `dist/windows-v5.1/FlightTimer.exe` matches its checksum;
+the diagnostic ZIP passes CRC and required runtime/asset-notice checks. Manual
+Windows acceptance is still pending. The older review-branch package remains
+historical in `dist/windows/`.
 
 The Linux executable `build/native/FlightTimerApp` now contains the complete
 scene-led redesign: destination cards, one flight-duration display, default original
@@ -63,5 +65,6 @@ remain pending. Do not mark the goal complete or infer those passes from CI.
 The supplied Credits entries passed an exact-text Linux GUI check. Catalog duration provenance
 limitations are recorded in [docs/CATALOG.md](docs/CATALOG.md).
 
-A draft PR was not created: the GitHub connector required approval unavailable
-under this session's policy. The review branch and CI exist independently of a PR.
+The user committed and pushed the v5.1 baseline, so GitHub Actions could build
+it. Comment cleanup and the concise README were applied afterward; the downloaded
+Windows binary remains tied to commit 6fb15f8.

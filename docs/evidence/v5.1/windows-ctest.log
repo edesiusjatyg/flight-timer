@@ -1,0 +1,8 @@
+Internal ctest changing into directory: D:/a/flight-timer/flight-timer/packaging/build
+Test project D:/a/flight-timer/flight-timer/packaging/build
+    Start 1: flightcore
+1/1 Test #1: flightcore .......................   Passed    0.68 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.68 sec

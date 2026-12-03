@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
-// Build-time adaptation only. The Qt app imports the resulting uncompressed GLB.
+
 const [source, output] = process.argv.slice(2);
 if (!source || !output) throw new Error('Usage: node prepare.mjs <Tevy v1 LOD1.glb> <output.glb>');
 const bytes = await readFile(source);
@@ -17,13 +17,13 @@ await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder': MeshoptDecoder});
 const doc = await io.readBinary(bytes);
 await doc.transform(dequantize());
-// Material colors and separate geometry preserve the livery, glazing and fans.
-// Our renderer does not sample model textures or PBR material extensions.
+
+
 for (const t of doc.getRoot().listTextures()) t.dispose();
 for (const ext of doc.getRoot().listExtensionsUsed()) ext.dispose();
 const root=doc.getRoot().listNodes().find(n=>n.getName()==='narrowbody-airliner');
 root.setRotation([0,1,0,0]);
-// The bundled scene represents cruise, with the wheel assemblies stowed.
+
 for (const name of ['gear_main_L','gear_main_R','gear_nose']) {
  const n=doc.getRoot().listNodes().find(n=>n.getName()===name);
  for(const c of n.listChildren()) c.dispose();

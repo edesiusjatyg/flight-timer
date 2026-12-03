@@ -128,8 +128,8 @@ double distanceKm(const Route &r) {
         +std::cos(radians(r.origin.lat))*std::cos(radians(r.destination.lat))*std::pow(std::sin(radians(r.destination.lon-r.origin.lon)/2),2);
     return 12742.0*std::asin(std::sqrt(std::clamp(h,0.0,1.0)));
 }
-// Right-handed axes: +Y north; lon 0 at +X; east goes toward -Z.
-// Sphere UV u=(lon+180)/360; v=(lat+90)/180 for vertically mirrored QImage.
+
+
 QVector3D surfacePoint(double lat,double lon) {
     const double p=radians(lat),t=radians(lon);
     return {float(std::cos(p)*std::cos(t)),float(std::sin(p)),float(-std::cos(p)*std::sin(t))};

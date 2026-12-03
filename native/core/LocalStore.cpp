@@ -63,7 +63,7 @@ bool LocalStore::save(const AppState &state,QString &error) {
     if(previous.valid) {
         if(!writeFile(m_directory+"/state.backup.json",previous.bytes,error)) { error="Backup gagal: "+error; return false; }
     } else if(previous.exists) {
-        // Preserve the bad primary before replacing it; never promote it to backup.
+
         const QString preserved=path+".corrupt-"+QUuid::createUuid().toString(QUuid::WithoutBraces);
         if(!QFile::copy(path,preserved)) { error="File rusak tidak dapat diamankan. Penyimpanan dibatalkan."; return false; }
     }

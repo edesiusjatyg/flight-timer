@@ -209,7 +209,7 @@ private slots:
         QVERIFY(c.initialize({})); QVERIFY(c.startSession("CGK-SUB","",false));
         now=4999; c.evaluate(); QCOMPARE(store.load().state.sessions[0].activeMs,0);
         now=5000; c.evaluate(); QCOMPARE(store.load().state.sessions[0].activeMs,5000);
-        now=9999; // Simulated crash: load only the last committed checkpoint.
+        now=9999;
         SessionController restored(store,catalog,nullptr,[&](){return now;});
         QVERIFY(restored.initialize(store.load().state));
         QCOMPARE(restored.session()->status,Status::Paused); QCOMPARE(restored.session()->activeMs,5000);
@@ -259,7 +259,7 @@ private slots:
         auto recovered=store.load(); QVERIFY(recovered.ok); QVERIFY(recovered.recoveredBackup); QCOMPARE(recovered.state.revision,1);
         a=recovered.state; a.revision=2; QVERIFY(store.save(a,error));
         QVERIFY(!QDir(dir.path()).entryList({"*.corrupt-*"},QDir::Files).isEmpty());
-        QVERIFY(!store.save(a,error)); // reject stale / duplicate revision
+        QVERIFY(!store.save(a,error));
         auto object=toJson(a); object["schema_version"]=SchemaVersion+1;
         QVERIFY(file.open(QIODevice::WriteOnly)); file.write(QJsonDocument(object).toJson()); file.close();
         auto future=store.load(); QVERIFY(!future.ok); QVERIFY(future.incompatible); QVERIFY(!future.needsReset);
@@ -287,7 +287,7 @@ private slots:
         QVERIFY(c.startSession("CGK-SUB","",true));
         now=2000; QVERIFY(c.updatePreferences({false,"day"}));
         QCOMPARE(c.session()->activeMs,2000); QCOMPARE(store.load().state.sessions[0].activeMs,2000);
-        now=5000; c.evaluate(); QCOMPARE(c.session()->activeMs,5000); // no double count
+        now=5000; c.evaluate(); QCOMPARE(c.session()->activeMs,5000);
         QVERIFY(!c.updatePreferences({true,"invalid"}));
         store.fail=true; now=6000; QVERIFY(!c.updatePreferences({true,"night"}));
         QCOMPARE(c.session()->status,Status::Paused); QCOMPARE(c.session()->activeMs,6000);

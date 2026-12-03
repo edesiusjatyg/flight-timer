@@ -16,7 +16,7 @@ bool SessionController::initialize(const AppState &state) {
         s->status=Status::Paused; s->pauseReason="Sesi dipulihkan dari checkpoint.";
     }
     m_timer.start();
-    // Also materialize an empty first-launch profile, and repair a recovered backup.
+
     const bool saved=persist(); emit changed(); return saved;
 }
 Session *SessionController::active() {
@@ -104,7 +104,7 @@ bool SessionController::resumeSession() {
 bool SessionController::cancelSession() {
     if(m_busy) return false;
     QScopedValueRollback<bool> busy(m_busy,true);
-    auto s=active(); if(!s) return true; // A retry cannot add a second final result.
+    auto s=active(); if(!s) return true;
     freeze();
     s->status=s->activeMs>=s->targetMs?Status::Completed:Status::Cancelled;
     s->endedAt=QDateTime::currentDateTimeUtc(); s->pauseReason.clear(); m_state.activeSessionId.clear();
@@ -121,7 +121,7 @@ bool SessionController::updatePreferences(const Preferences &p) {
     QScopedValueRollback<bool> busy(m_busy,true);
     if(p.lightingMode!="day" && p.lightingMode!="night") return reject("Pilihan pencahayaan tidak valid.");
     if(m_dirty) return reject("Simpan perubahan sebelum mengubah pengaturan.");
-    // A preferences write must not accidentally persist old active time.
+
     if(m_running) { if(auto s=active()) s->activeMs=std::min(s->targetMs,m_segmentBase+elapsed()); }
     m_state.preferences=p;
     if(auto s=active();s && s->activeMs>=s->targetMs) {
@@ -145,7 +145,7 @@ void SessionController::resumed() {
     if(m_busy) return;
     QScopedValueRollback<bool> busy(m_busy,true);
     if(m_running) {
-        // Missed suspend notification: discard uncheckpointed time, never count sleep.
+
         m_running=false;
         if(auto s=active()) { s->status=Status::Paused; s->pauseReason="Komputer kembali dari sleep. Dipulihkan dari checkpoint terakhir."; }
         persist();

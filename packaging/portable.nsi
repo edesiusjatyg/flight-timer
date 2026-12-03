@@ -13,13 +13,10 @@ Name "Flight Timer Portable"
 OutFile "out\FlightTimer.exe"
 
 Section "Run Flight Timer"
-  ; NSIS allocates a distinct temporary plugin directory for each launcher process.
-  ; Keep it as the working directory so concurrent launches never share extracted DLLs.
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
   File /r "stage\*.*"
 
-  ; ExecWait keeps this launcher's private extraction alive until the app exits.
   ClearErrors
   ExecWait '"$PLUGINSDIR\FlightTimerApp.exe"' $0
   IfErrors launch_failed
@@ -41,7 +38,6 @@ launch_failed:
   StrCpy $1 1
 
 launch_done:
-  ; Leave the extraction directory before removing only this launcher's private tree.
   SetOutPath "$TEMP"
   RMDir /r "$PLUGINSDIR"
   SetErrorLevel $1

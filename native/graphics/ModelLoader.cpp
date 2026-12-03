@@ -96,7 +96,7 @@ void appendNode(const aiScene *scene, const aiNode *node,
         appendNode(scene, node->mChildren[child], transform, output);
 }
 
-} // namespace
+}
 
 bool ModelLoader::loadGlb(const QByteArray &bytes, QVector<ModelMesh> &meshes,
                           QString &error)
@@ -150,8 +150,8 @@ bool ModelLoader::loadGlb(const QByteArray &bytes, QVector<ModelMesh> &meshes,
         return false;
     }
 
-    // Keep the asset's nose direction (-Z) and normalize its longest dimension.
-    // The scene scales this normalized model to a small, readable globe-relative size.
+
+
     const QVector3D center = (minimum + maximum) * 0.5f;
     const float scale = 3.2f / longestSide;
     for (ModelMesh &mesh : meshes) {
@@ -163,4 +163,4 @@ bool ModelLoader::loadGlb(const QByteArray &bytes, QVector<ModelMesh> &meshes,
     return true;
 }
 
-} // namespace FlightGraphics
+}

@@ -1,0 +1,27 @@
+{
+  "source_commit": "6fb15f83f853b416f8ab82221be1c3fc1acba337",
+  "workflow_run": 47006522649,
+  "workflow_url": "https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649",
+  "portable_artifact_id": 15673386841,
+  "diagnostics_artifact_id": 15673156139,
+  "exe_size_bytes": 18548100,
+  "exe_sha256": "83b9f503c1dda4665a20e29c408e2bdf2b6857655eaf4e4ce41a1a6f8db19fb3",
+  "zip_crc_valid": true,
+  "native_app_machine": "AMD64 (0x8664)",
+  "native_deployment_files": 72,
+  "required_files": [
+    "FlightTimerApp.exe",
+    "Qt6Core.dll",
+    "Qt6Gui.dll",
+    "Qt6Widgets.dll",
+    "Qt6Network.dll",
+    "Qt6OpenGL.dll",
+    "Qt6OpenGLWidgets.dll",
+    "platforms/qwindows.dll",
+    "imageformats/qjpeg.dll",
+    "vcruntime140.dll",
+    "msvcp140.dll"
+  ],
+  "tevy_notice_included": true,
+  "windows_manual_tested": false
+}

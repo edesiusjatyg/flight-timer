@@ -54,7 +54,7 @@ must not be described as freshly verified without checking them.
 
 The user supplied the four final names and NIMs on 2026-12-03. They are bundled
 in `native/assets/credits.json` and verified in the rebuilt Linux interface.
-The published Windows package predates this update and requires rebuilding.
+The current v5.1 Windows package bundles these entries; manual Windows checks remain pending.
 
 ## Accessibility
 

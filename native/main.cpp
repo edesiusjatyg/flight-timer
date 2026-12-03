@@ -102,7 +102,7 @@ int main(int argc,char **argv) {
         if(!loaded.ok) { QMessageBox::critical(nullptr,"Data tidak dapat dibuka",loaded.message); return 1; }
     }
     Flight::SessionController controller(store,catalog);
-    // MainWindow connects persistence feedback before initialization can fail.
+
     MainWindow window(controller,catalog);
     PowerEvents power(controller); app.installNativeEventFilter(&power);
     QObject::connect(&server,&QLocalServer::newConnection,&window,[&](){

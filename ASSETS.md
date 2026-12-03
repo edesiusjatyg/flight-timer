@@ -22,8 +22,7 @@ URL download or font CDN is used.
   data is public domain; [docs/CATALOG.md](docs/CATALOG.md) records current checks
   and inherited duration-source limitations.
 - `native/assets/credits.json`: four final names/NIMs explicitly supplied by the
-  user on 2026-12-03; included in the rebuilt Linux app. The published Windows
-  artifact predates these entries.
+  user on 2026-12-03; included in the rebuilt Linux app. The current v5.1 Windows build also bundles these entries.
 
 The legacy Three.js procedural airplane and Google Fonts CSS import are used only
 by the superseded web implementation, not the native application. Qt/Assimp/NSIS

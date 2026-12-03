@@ -110,8 +110,8 @@ QString cleanResourceText(QString value) {
 }
 
 QString wrappedActivity(const QString &value) {
-    // Add display-only soft break opportunities without splitting emoji/graphemes.
-    // The original activity remains unchanged in the controller and file.
+
+
     QString result;
     QTextBoundaryFinder boundaries(QTextBoundaryFinder::Grapheme, value);
     int previous = 0, run = 0;
@@ -182,7 +182,7 @@ protected:
     void resizeEvent(QResizeEvent *event) override { QWidget::resizeEvent(event); arrange(); }
 };
 
-} // namespace
+}
 
 MainWindow::MainWindow(Flight::SessionController &controller,
                        const Flight::RouteCatalog &catalog,
@@ -319,7 +319,7 @@ MainWindow::MainWindow(Flight::SessionController &controller,
 }
 
 MainWindow::~MainWindow() {
-    // A renderer may report cleanup diagnostics while its child widgets are being destroyed.
+
     if (m_scene) disconnect(m_scene, nullptr, this, nullptr);
 }
 
@@ -699,7 +699,7 @@ void MainWindow::updateNavigation() {
 }
 
 void MainWindow::refreshFromController() {
-    // Take one controller snapshot and use it for the home panel and renderer together.
+
     refresh(m_controller.session());
 }
 

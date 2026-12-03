@@ -21,7 +21,7 @@ constexpr float Pi = 3.14159265358979323846f;
 constexpr float MinCameraDistance = 2.05f;
 constexpr float MaxCameraDistance = 5.8f;
 
-} // namespace
+}
 
 FlightSceneWidget::FlightSceneWidget(QWidget *parent)
     : QOpenGLWidget(parent)
@@ -179,8 +179,8 @@ void FlightSceneWidget::initializeGL()
             const float lon = -Pi + 2.0f * Pi * float(longitude) / float(longitudeSegments);
             const QVector3D position(cosLat * std::cos(lon), std::sin(lat),
                                      -cosLat * std::sin(lon));
-            // Earth is uploaded from a vertically mirrored QImage: v=0 is south,
-            // matching Flight::surfacePoint's +Y north and the catalog UV note.
+
+
             const float u = float(longitude) / float(longitudeSegments);
             const float v = float(latitude) / float(latitudeSegments);
             sphereVertices.append(makeVertex(position, position, u, v));
@@ -192,7 +192,7 @@ void FlightSceneWidget::initializeGL()
             const quint32 b = a + quint32(longitudeSegments + 1);
             const quint32 c = b + 1;
             const quint32 d = a + 1;
-            // This winding faces outwards for the +Y north, +X lon=0 convention.
+
             sphereIndices << a << d << c << a << c << b;
         }
     }
@@ -230,14 +230,14 @@ void FlightSceneWidget::paintGL()
         return;
     }
 
-    // Target the GL framebuffer explicitly: QWidget::grab() can redirect a
-    // widget painter to a raster device while paintGL still renders to the FBO.
+
+
     QOpenGLPaintDevice paintDevice(QSize(qRound(width() * devicePixelRatioF()),
                                         qRound(height() * devicePixelRatioF())));
     paintDevice.setDevicePixelRatio(devicePixelRatioF());
     QPainter painter(&paintDevice);
     painter.beginNativePainting();
-    // Isolate direct GL commands from Qt's cached painter state.
+
     glViewport(0, 0, qRound(width() * devicePixelRatioF()), qRound(height() * devicePixelRatioF()));
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
@@ -326,7 +326,7 @@ void FlightSceneWidget::paintGL()
         }
     }
 
-    // A faint outer sphere gives the globe a restrained atmospheric edge.
+
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDepthMask(GL_FALSE);
@@ -339,11 +339,11 @@ void FlightSceneWidget::paintGL()
     glBindTexture(GL_TEXTURE_2D, 0);
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-    // Qt's glyph uploads use the default four-byte row alignment.
+
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glUseProgram(0);
-    // Qt does not restore depth testing when leaving native painting. Airport
-    // labels are screen-space overlays and must not write or test scene depth.
+
+
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
     painter.endNativePainting();
@@ -1012,5 +1012,5 @@ void FlightSceneWidget::drawUnavailableBackground()
 {
     QPainter painter(this);
     painter.fillRect(rect(), QColor(QStringLiteral("#07111b")));
-    // The host window presents one actionable error; keep this background clear.
+
 }

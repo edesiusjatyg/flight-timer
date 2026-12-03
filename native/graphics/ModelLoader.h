@@ -17,10 +17,10 @@ struct ModelMesh {
 
 class ModelLoader final {
 public:
-    // Imports a self-contained binary glTF (GLB) buffer through Assimp.
-    // Node transforms are baked into the returned mesh data.
+
+
     static bool loadGlb(const QByteArray &bytes, QVector<ModelMesh> &meshes,
                         QString &error);
 };
 
-} // namespace FlightGraphics
+}

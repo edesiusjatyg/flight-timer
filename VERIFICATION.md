@@ -1,31 +1,31 @@
 # Native verification — PRD v5.1
 
-The current v5.1 native application is built on Linux. A portable Windows package
-exists for older v4 source only; **v5.1 Windows build and manual acceptance remain pending**. No clean-machine,
-offline Windows, physical GPU, sleep/resume, or target FPS pass is claimed.
+The v5.1 native application is built on Linux and Windows. The current portable
+Windows package was produced successfully by GitHub Actions. Manual Windows
+acceptance remains pending: no offline clean-machine, physical GPU, sleep/resume
+or measured target FPS pass is claimed.
 
 ## Windows artifact
 
-- Source commit: `0d69eaf890ad2e11f21a2668577d7f21768f9a94` on
-  `codex/flight-timer-v4-native`; main was not merged or changed.
-- [Successful Windows build and packaging run](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410).
-- [Portable package](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410/artifacts/15585417307),
-  containing `FlightTimer.exe` and its checksum.
-- [Native deployment and test reports](https://github.com/edesiusjatyg/flight-timer/actions/runs/46842394410/artifacts/15585189967).
-- Local copies: `dist/windows/FlightTimer.exe`, `FlightTimer.exe.sha256`,
-  `FlightTimer-native-win64.zip`, and `BUILD-INFO.txt` (ignored build artifacts).
-- Executable size: **18,274,224 bytes**.
-- Executable SHA-256:
-  `c75332c4b62e96802e5da05d9131e34abb16466ecc1889d4dd83593b93c3549f`.
+- Source: `6fb15f83f853b416f8ab82221be1c3fc1acba337` on `main`, committed and pushed by the user.
+- [Successful build and packaging run](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649).
+- [Portable package](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649/artifacts/15673386841).
+- [Native deployment and test diagnostics](https://github.com/edesiusjatyg/flight-timer/actions/runs/47006522649/artifacts/15673156139).
+- Local executable: `dist/windows-v5.1/FlightTimer.exe`.
+- Executable size: **18,548,100 bytes**.
+- SHA-256: `83b9f503c1dda4665a20e29c408e2bdf2b6857655eaf4e4ce41a1a6f8db19fb3`.
 
-The downloaded executable matches its supplied checksum. ZIP integrity, the native
-AMD64 PE header, and required Qt/CRT/platform/JPEG files were checked. The native
-deployment contains 72 files. These are package inspections, not Windows UI runs.
-Artifacts are retained by GitHub for 30 days from 2026-12-02; the local build output
-also remains in the workspace.
+The supplied checksum matches the downloaded executable. The diagnostic ZIP's
+CRC check passes; its application is AMD64 and the required Qt/CRT/platform/JPEG
+files and Tevy license notice are present. Windows core CTest passed before
+packaging; hosted CI does not run the OpenGL GUI tests. These are build/package
+checks, not a Windows UI run. The launcher is unsigned. Artifact retention is
+30 days from 2026-12-03.
 
-The linked Windows executable predates the complete v5 redesign, final Credits,
-and Tevy airplane replacement. It must not be presented as the current build.
+This build includes the redesign, final Credits, Tevy airplane, custom-duration
+choice and unified Durasi penerbangan display. The subsequent source cleanup removes comments and shortens README; it is
+separate from this executable, which remains tied to commit 6fb15f8.
+The older v4 package in `dist/windows/` remains historical.
 
 ## Current v5.1 Linux evidence
 
@@ -44,12 +44,11 @@ Close-up renders using the same Assimp loader are under `work/model-review/tevy/
 
 ## Build environment
 
-Windows CI: Windows Server 2022 runner, Visual Studio 2022 x64, MSVC
-19.44.35230.0 (toolset 14.44.35207), Windows SDK 10.0.26100.0, Qt 6.8.3
+Windows CI uses Windows Server 2022, Visual Studio 2022 x64, Qt 6.8.3
 `win64_msvc2022_64`, CMake 3.31.6, static Assimp 5.4.3 and NSIS 3.10.
-The app and core tests compiled and CTest passed before packaging. The executable
-is unsigned. NSIS's official ZIP is retained with a checked SHA-256 because the
-hosted runner received a mismatching response from the remote mirror.
+The current build log reports MSBuild 17.14.60. The NSIS tool archive is pinned
+and its checksum is checked before use. Reports are under
+`docs/evidence/v5.1/windows-*.log` and `windows-package.json`.
 
 Linux: full Release build with GCC 15.2.1, Qt 6.8.3, CMake 3.31.6 and Assimp 5.4.3.
 Tests use temporary profiles and a controlled clock; they do not establish
@@ -131,13 +130,21 @@ applies only to the superseded v4 interface. Neither verdict proves Windows read
 | AC-24 | Stable application/profile identity and route snapshots | Replace executable and retain profile |
 | AC-25 | Actual Linux compatibility-context rejection plus timer/pause/save continuity passed | Windows incompatible-context behavior |
 | AC-26 | Both window sizes captured; keyboard controls checked; target FPS unmeasured | Measured ≥30 FPS with device/method recorded |
-| AC-27 | Supplied final names/NIMs and Credits navigation verified in current Linux GUI | Rebuilt Windows package and navigation check |
+| AC-27 | Supplied final names/NIMs and Credits navigation verified in current Linux GUI | Windows Credits content and navigation check |
 | AC-28 | All active features/resources local; no HTTP runtime client | Whole-app offline first launch on Windows |
 | AC-29 | Credits navigation keeps same running session/progress in GUI test | Windows navigation smoke check |
 
-The user has agreed to test Windows; v5 first needs a fresh Windows package. Record their observations
-in [docs/WINDOWS-TEST.md](docs/WINDOWS-TEST.md). Until those results exist, the goal
-remains active and the Windows acceptance gates above remain unverified.
+The user has agreed to test Windows; the current v5.1 package is ready for manual Windows testing. Record their observations
+in [docs/WINDOWS-TEST.md](docs/WINDOWS-TEST.md). Until those results exist, the app-completion
+goal remains incomplete and the Windows acceptance gates above remain unverified.
 
 Historical web results are archived in
 [docs/LEGACY-VERIFICATION.md](docs/LEGACY-VERIFICATION.md); they do not validate the native app.
+
+## Comment and README cleanup
+
+After the successful Windows build, explanatory project-code comments were
+removed and README was reduced to short usage instructions. Compiler directives,
+string contents, licenses and asset notices remain intact. The rebuilt Linux app
+passed the same 17 core / 8 GUI checks; `work/verification/comment-cleanup/` holds
+the capture set. These source cleanup changes are separate from the binary built from commit 6fb15f8.
