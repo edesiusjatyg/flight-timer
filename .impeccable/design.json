@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:37:31.212701+00:00",
+  "title": "Design System: Flight Timer",
+  "extensions": {
+    "platform": "Native Qt 6 Widgets desktop",
+    "sourceFiles": [
+      "native/MainWindow.cpp",
+      "native/main.cpp",
+      "native/graphics/FlightSceneWidget.cpp"
+    ],
+    "componentPreviewNotice": "HTML/CSS examples document the native Qt appearance; they are not application runtime components. Tonal ramps are derived OKLCH previews, not additional runtime colors.",
+    "colorMeta": {
+      "scene": {
+        "role": "neutral",
+        "displayName": "Scene",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#202125",
+          "#393a3f",
+          "#53555b",
+          "#6f7177",
+          "#8d8f94",
+          "#bcbdc2",
+          "#edeef1"
+        ]
+      },
+      "window": {
+        "role": "neutral",
+        "displayName": "Window",
+        "tonalRamp": [
+          "#090b0f",
+          "#1f2228",
+          "#373b42",
+          "#50555f",
+          "#6d727c",
+          "#8b8f98",
+          "#babec5",
+          "#eceef4"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2229",
+          "#363b44",
+          "#505561",
+          "#6c727e",
+          "#8a8f9a",
+          "#b9bec7",
+          "#ebeef5"
+        ]
+      },
+      "navigation": {
+        "role": "neutral",
+        "displayName": "Navigation",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2229",
+          "#363b44",
+          "#505561",
+          "#6c727d",
+          "#8a8f9a",
+          "#b9bec6",
+          "#ebeef4"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#212223",
+          "#3a3a3c",
+          "#545557",
+          "#717174",
+          "#8e8f91",
+          "#bdbebf",
+          "#eeeef0"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2228",
+          "#363b43",
+          "#505560",
+          "#6c727d",
+          "#8a8f99",
+          "#babec6",
+          "#ebeff4"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "tonalRamp": [
+          "#0e0b00",
+          "#282203",
+          "#433b0c",
+          "#625513",
+          "#837110",
+          "#a38f27",
+          "#cdbf79",
+          "#f9f0c0"
+        ]
+      },
+      "accent-ink": {
+        "role": "neutral",
+        "displayName": "Accent Ink",
+        "tonalRamp": [
+          "#090b10",
+          "#1f2228",
+          "#373a43",
+          "#51555f",
+          "#6d727c",
+          "#8b8f99",
+          "#babec5",
+          "#eceef4"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus",
+        "tonalRamp": [
+          "#0f0b01",
+          "#292100",
+          "#463a03",
+          "#655402",
+          "#847019",
+          "#a58e2e",
+          "#cfbe7b",
+          "#faefc2"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "tonalRamp": [
+          "#080b11",
+          "#1d222a",
+          "#353b46",
+          "#4e5563",
+          "#6a7280",
+          "#898f9c",
+          "#b9bec8",
+          "#ebeff6"
+        ]
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control Hover",
+        "tonalRamp": [
+          "#080b13",
+          "#1c222c",
+          "#343b48",
+          "#4d5566",
+          "#697284",
+          "#878f9f",
+          "#b7becb",
+          "#eaeff8"
+        ]
+      },
+      "control-pressed": {
+        "role": "neutral",
+        "displayName": "Control Pressed",
+        "tonalRamp": [
+          "#080b11",
+          "#1d222a",
+          "#353b45",
+          "#4e5662",
+          "#6a727f",
+          "#89909b",
+          "#b8bec7",
+          "#ebeff5"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "tonalRamp": [
+          "#080b12",
+          "#1d222b",
+          "#353b46",
+          "#4e5564",
+          "#6a7281",
+          "#888f9d",
+          "#b8bec9",
+          "#ebeff6"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "displayName": "Input",
+        "tonalRamp": [
+          "#080b11",
+          "#1d222a",
+          "#343b46",
+          "#4e5663",
+          "#6a7280",
+          "#88909c",
+          "#b8bec8",
+          "#eaeff6"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#212223",
+          "#3a3a3c",
+          "#545557",
+          "#717173",
+          "#8e8f90",
+          "#bdbebf",
+          "#eeeeef"
+        ]
+      },
+      "primary-ink": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2229",
+          "#363b44",
+          "#505561",
+          "#6c727e",
+          "#8a8f9a",
+          "#b9bec6",
+          "#ebeff5"
+        ]
+      },
+      "ticket": {
+        "role": "neutral",
+        "displayName": "Ticket",
+        "tonalRamp": [
+          "#0c0b09",
+          "#22221f",
+          "#3b3b37",
+          "#565551",
+          "#72726d",
+          "#908f8b",
+          "#bebeba",
+          "#efeeec"
+        ]
+      },
+      "ticket-ink": {
+        "role": "neutral",
+        "displayName": "Ticket Ink",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#1f2127",
+          "#383a41",
+          "#52555e",
+          "#6e717a",
+          "#8c8f97",
+          "#bbbec4",
+          "#edeef3"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "tonalRamp": [
+          "#0f0a05",
+          "#272018",
+          "#42392e",
+          "#5e5346",
+          "#7b6f62",
+          "#988d81",
+          "#c5bcb3",
+          "#f3ede7"
+        ]
+      },
+      "error-border": {
+        "role": "neutral",
+        "displayName": "Error Border",
+        "tonalRamp": [
+          "#120901",
+          "#301d00",
+          "#4d3510",
+          "#6c4f23",
+          "#8a6c40",
+          "#a58a64",
+          "#d0ba9d",
+          "#fbecd7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "timer": {
+        "displayName": "Flight countdown",
+        "purpose": "Largest functional value, using the bundled Manrope family."
+      },
+      "duration": {
+        "displayName": "Booking flight duration",
+        "purpose": "One selected duration, or its editable custom minute value."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "optional-globe-rotation",
+        "value": "0.025 rad/s",
+        "purpose": "Scene rotation with frame delta clamped to 50ms; independent of session time."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "minimum-client-width",
+        "value": "1024px"
+      },
+      {
+        "name": "minimum-client-height",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Pale primary action with explicit keyboard focus.",
+      "html": "<button class=\"ds-primary\">Mulai penerbangan</button>",
+      "css": ".ds-primary{font-family:Manrope,sans-serif;font-size:14px;border:1px solid #596171;border-radius:18px;padding:8px 14px;min-height:42px;box-sizing:border-box;background:#eeeff1;color:#141923;font-weight:650}.ds-primary:hover{background:#fff}.ds-primary:focus-visible{border:3px solid #ffe167;outline:none}.ds-primary:disabled{background:#565f6f;border-color:#565f6f;color:#b4bdcc}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Slate pause, back and end controls.",
+      "html": "<button class=\"ds-secondary\">Ubah rute</button>",
+      "css": ".ds-secondary{font-family:Manrope,sans-serif;font-size:14px;border:1px solid #596171;border-radius:18px;padding:8px 14px;min-height:42px;box-sizing:border-box;background:#363d4b;color:#f3f4f7}.ds-secondary:hover{background:#485163}.ds-secondary:active{background:#272e3a}.ds-secondary:focus-visible{border:3px solid #ffe167;outline:none}.ds-secondary:disabled{background:#252b35;color:#8690a1}"
+    },
+    {
+      "name": "Selected destination",
+      "kind": "card",
+      "refersTo": "route-selected",
+      "description": "A route choice with a selected state independent of focus.",
+      "html": "<button class=\"ds-route\" aria-pressed=\"true\">KIX Osaka<br>6 jam 20 menit</button>",
+      "css": ".ds-route{font-family:Manrope,sans-serif;font-size:14px;background:#f3d956;color:#171b24;border:1px solid #f3d956;border-radius:12px;padding:9px 13px;text-align:left;font-weight:600;min-height:56px}.ds-route:hover{background:#f3d956}.ds-route:focus-visible{border:3px solid #171b24;outline:none}"
+    },
+    {
+      "name": "Activity field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Optional activity, with focus visible on its dark background.",
+      "html": "<label class=\"ds-label\">Aktivitas (opsional)<input class=\"ds-input\" maxlength=\"120\"></label>",
+      "css": ".ds-label{font-family:Manrope,sans-serif;font-size:14px;color:#c8ced9;display:grid;gap:11px}.ds-input{font-family:Manrope,sans-serif;font-size:14px;background:#151c28;color:#f3f4f7;border:1px solid #5b6475;border-radius:10px;padding:8px 10px;min-height:24px}.ds-input:focus-visible{border:2px solid #f3d956;outline:none}.ds-input::selection{background:#f3d956;color:#161b24}"
+    },
+    {
+      "name": "Desktop navigation",
+      "kind": "nav",
+      "description": "Compact navigation over the scene.",
+      "html": "<nav class=\"ds-nav\"><button aria-current=\"page\">Beranda</button><button>Riwayat</button><button>Pengaturan</button><button>Credits</button></nav>",
+      "css": ".ds-nav{display:flex;gap:8px;padding:3px 18px;background:rgba(23,28,38,.937255);border-radius:22px}.ds-nav button{font-family:Manrope,sans-serif;font-size:14px;background:transparent;color:#f3f4f7;border:1px solid transparent;border-radius:17px;padding:5px 12px}.ds-nav button:hover{background:#353d4c}.ds-nav button[aria-current]{background:#454d5d}.ds-nav button:focus-visible{border:3px solid #ffe167;outline:none}",
+      "refersTo": "navigation"
+    },
+    {
+      "name": "Boarding ticket",
+      "kind": "card",
+      "refersTo": "ticket",
+      "description": "Pale route summary containing one chosen flight duration.",
+      "html": "<article class=\"ds-ticket\"><strong>CGK → SUB</strong><p>Jakarta → Surabaya</p><div>Durasi penerbangan: 25 menit</div></article>",
+      "css": ".ds-ticket{font-family:Manrope,sans-serif;font-size:14px;background:#eeede7;color:#20232b;border-radius:16px;padding:22px 20px;display:grid;gap:12px}.ds-ticket strong{font-size:34px;font-weight:650}.ds-ticket p{margin:0}.ds-ticket div{font-size:22px;font-weight:600}"
+    },
+    {
+      "name": "Demo checkbox",
+      "kind": "input",
+      "description": "Demo remains a separately labelled choice.",
+      "html": "<label class=\"ds-demo\"><input type=\"checkbox\">Mode Demo · 60 detik</label>",
+      "css": ".ds-demo{font-family:Manrope,sans-serif;font-size:14px;display:flex;gap:9px;align-items:center;color:#dfe3ed;padding:3px;border:2px solid transparent;border-radius:8px}.ds-demo input{accent-color:#f3d956;width:18px;height:18px}.ds-demo:focus-within{border-color:#ffe167;color:#ffe167}.ds-demo input:focus-visible{outline:none}",
+      "refersTo": "demo-checkbox"
+    },
+    {
+      "name": "Flight progress",
+      "kind": "custom",
+      "description": "Narrow progress track driven by the session snapshot.",
+      "html": "<div class=\"ds-progress\" role=\"progressbar\" aria-valuenow=\"50\" aria-valuemin=\"0\" aria-valuemax=\"100\"><span></span></div>",
+      "css": ".ds-progress{height:6px;background:#46505f;border-radius:3px;overflow:hidden}.ds-progress span{display:block;width:50%;height:100%;background:#f3d956;border-radius:3px}",
+      "refersTo": "flight-progress"
+    },
+    {
+      "name": "Floating panel",
+      "kind": "card",
+      "description": "Charcoal surface with a thin border above the rendered scene.",
+      "html": "<section class=\"ds-panel\">Durasi penerbangan</section>",
+      "css": ".ds-panel{font-family:Manrope,sans-serif;font-size:14px;background:rgba(29,34,45,.964706);color:#f3f4f7;border:1px solid #434957;border-radius:20px;padding:18px 20px 20px}",
+      "refersTo": "floating-panel"
+    }
+  ],
+  "narrative": {
+    "northStar": "Dark Flight Workspace",
+    "overview": "The user selected FocusFlight's dark Mac appearance. This native Qt application uses a visible 3D scene, charcoal contextual panels, yellow selection states and a pale boarding ticket. The scene provides the depth; controls stay restrained.",
+    "keyCharacteristics": [
+      "A full-window Earth, route and imported aircraft.",
+      "Compact panels that change with the current task.",
+      "Concise Indonesian labels, values and necessary recovery messages."
+    ],
+    "rules": [
+      {
+        "name": "The Selection Rule",
+        "body": "Keep selection, keyboard focus and error states readable through shape or text as well as color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pinned Action Rule",
+        "body": "Long content must scroll while the selected booking duration and primary session actions stay readable and reachable.",
+        "section": "layout"
+      },
+      {
+        "name": "The Single Duration Rule",
+        "body": "Display the selected flight duration without a second reference/custom duration value or a repeated mode label during flight.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do preserve the visible scene and contextual panel hierarchy.",
+      "Do keep booking duration and primary actions visible at minimum window size.",
+      "Do retain visible keyboard focus on every interactive variant.",
+      "Do bundle scene assets and fonts, with provenance recorded in ASSETS.md."
+    ],
+    "donts": [
+      "Don't add motivational quotes, decorative descriptions or home statistics.",
+      "Don't introduce separate reference/custom duration labels in the session flow.",
+      "Don't display raw technical errors twice across the scene and status panel.",
+      "Don't infer Windows acceptance from Linux captures or automated tests."
+    ]
+  }
+}

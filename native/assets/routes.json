@@ -1,0 +1,170 @@
+[
+  {
+    "id": "CGK-SUB",
+    "origin": {
+      "iata": "CGK",
+      "city": "Jakarta",
+      "country": "Indonesia",
+      "timezone": "Asia/Jakarta",
+      "id": "CGK",
+      "name": "Soekarno-Hatta International Airport",
+      "latitude": -6.1256,
+      "longitude": 106.655998
+    },
+    "destination": {
+      "iata": "SUB",
+      "city": "Surabaya",
+      "country": "Indonesia",
+      "timezone": "Asia/Jakarta",
+      "id": "SUB",
+      "name": "Juanda International Airport",
+      "latitude": -7.37983,
+      "longitude": 112.787
+    },
+    "duration_seconds": 5700,
+    "duration_basis": "Published airline reference; representative duration, not live schedule. Inherited from PRD catalog.",
+    "source_url": "https://www.garuda-indonesia.com/flights/id-id/penerbangan-ke-surabaya",
+    "verified_at": "2026-12-01",
+    "enabled": true
+  },
+  {
+    "id": "DPS-SUB",
+    "origin": {
+      "iata": "DPS",
+      "city": "Denpasar",
+      "country": "Indonesia",
+      "timezone": "Asia/Makassar",
+      "id": "DPS",
+      "name": "I Gusti Ngurah Rai International Airport",
+      "latitude": -8.748409,
+      "longitude": 115.167123
+    },
+    "destination": {
+      "iata": "SUB",
+      "city": "Surabaya",
+      "country": "Indonesia",
+      "timezone": "Asia/Jakarta",
+      "id": "SUB",
+      "name": "Juanda International Airport",
+      "latitude": -7.37983,
+      "longitude": 112.787
+    },
+    "duration_seconds": 4500,
+    "duration_basis": "Published airline reference; representative duration, not live schedule. Inherited from PRD catalog.",
+    "source_url": "https://www.garuda-indonesia.com/flights/id-id/penerbangan-ke-surabaya",
+    "verified_at": "2026-12-01",
+    "enabled": true
+  },
+  {
+    "id": "CGK-SIN",
+    "origin": {
+      "iata": "CGK",
+      "city": "Jakarta",
+      "country": "Indonesia",
+      "timezone": "Asia/Jakarta",
+      "id": "CGK",
+      "name": "Soekarno-Hatta International Airport",
+      "latitude": -6.1256,
+      "longitude": 106.655998
+    },
+    "destination": {
+      "iata": "SIN",
+      "city": "Singapore",
+      "country": "Singapore",
+      "timezone": "Asia/Singapore",
+      "id": "SIN",
+      "name": "Singapore Changi Airport",
+      "latitude": 1.35019,
+      "longitude": 103.994
+    },
+    "duration_seconds": 6300,
+    "duration_basis": "Published airline reference; representative duration, not live schedule. Inherited from PRD catalog.",
+    "source_url": "https://www.singaporeair.com/my/en/plan-travel/destinations/flights-from-jakarta-to-singapore/",
+    "verified_at": "2026-12-01",
+    "enabled": true
+  },
+  {
+    "id": "SIN-KIX",
+    "origin": {
+      "iata": "SIN",
+      "city": "Singapore",
+      "country": "Singapore",
+      "timezone": "Asia/Singapore",
+      "id": "SIN",
+      "name": "Singapore Changi Airport",
+      "latitude": 1.35019,
+      "longitude": 103.994
+    },
+    "destination": {
+      "iata": "KIX",
+      "city": "Osaka",
+      "country": "Japan",
+      "timezone": "Asia/Tokyo",
+      "id": "KIX",
+      "name": "Kansai International Airport",
+      "latitude": 34.4273,
+      "longitude": 135.244
+    },
+    "duration_seconds": 22800,
+    "duration_basis": "Published airline reference; representative duration, not live schedule. Inherited from PRD catalog.",
+    "source_url": "https://www.singaporeair.com/sg/en/plan-travel/destinations/flights-from-singapore-to-japan/",
+    "verified_at": "2026-12-01",
+    "enabled": true
+  },
+  {
+    "id": "SIN-NGO",
+    "origin": {
+      "iata": "SIN",
+      "city": "Singapore",
+      "country": "Singapore",
+      "timezone": "Asia/Singapore",
+      "id": "SIN",
+      "name": "Singapore Changi Airport",
+      "latitude": 1.35019,
+      "longitude": 103.994
+    },
+    "destination": {
+      "iata": "NGO",
+      "city": "Nagoya",
+      "country": "Japan",
+      "timezone": "Asia/Tokyo",
+      "id": "NGO",
+      "name": "Chubu Centrair International Airport",
+      "latitude": 34.8584,
+      "longitude": 136.805
+    },
+    "duration_seconds": 24000,
+    "duration_basis": "Published airline reference; representative duration, not live schedule. Inherited from PRD catalog.",
+    "source_url": "https://www.singaporeair.com/sg/en/plan-travel/destinations/flights-from-singapore-to-japan/",
+    "verified_at": "2026-12-01",
+    "enabled": true
+  },
+  {
+    "id": "SIN-FUK",
+    "origin": {
+      "iata": "SIN",
+      "city": "Singapore",
+      "country": "Singapore",
+      "timezone": "Asia/Singapore",
+      "id": "SIN",
+      "name": "Singapore Changi Airport",
+      "latitude": 1.35019,
+      "longitude": 103.994
+    },
+    "destination": {
+      "iata": "FUK",
+      "city": "Fukuoka",
+      "country": "Japan",
+      "timezone": "Asia/Tokyo",
+      "id": "FUK",
+      "name": "Fukuoka Airport",
+      "latitude": 33.5859,
+      "longitude": 130.451
+    },
+    "duration_seconds": 21600,
+    "duration_basis": "Published airline reference; representative duration, not live schedule. Inherited from PRD catalog.",
+    "source_url": "https://www.singaporeair.com/sg/en/plan-travel/destinations/flights-from-singapore-to-japan/",
+    "verified_at": "2026-12-01",
+    "enabled": true
+  }
+]

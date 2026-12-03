@@ -1,0 +1,277 @@
+Start testing: Dec 03 07:32 WIB
+----------------------------------------------------------
+1/2 Testing: flightcore
+1/2 Test: flightcore
+Command: "/home/fast9/Secondary/CS5/cg/project/source/build/native/flightcore_tests"
+Directory: /home/fast9/Secondary/CS5/cg/project/source/build/native
+"flightcore" start time: Dec 03 07:32 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of CoreTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 10.3.1 20210422 (Red Hat 10.3.1-1)), fedora 42
+PASS   : CoreTests::initTestCase()
+PASS   : CoreTests::catalogAndGeography()
+PASS   : CoreTests::pauseResumeAndCompletion()
+PASS   : CoreTests::longDurationAndPartialStats()
+PASS   : CoreTests::realFlightDefaultAndCustomStartValidation()
+PASS   : CoreTests::customDurationPauseCompletionAndReload()
+PASS   : CoreTests::schemaOneMigrationAndSchemaTwoDurationValidation()
+PASS   : CoreTests::checkpointRecoveryAndClose()
+PASS   : CoreTests::suspendAndMissedNotification()
+PASS   : CoreTests::failedCheckpointFreezesAndRetryIsStable()
+PASS   : CoreTests::failedStartAndResumeNeverCount()
+PASS   : CoreTests::corruptionAndSchema()
+PASS   : CoreTests::invalidStateRejected()
+PASS   : CoreTests::preferencesUseSameClockAndFailuresFreeze()
+PASS   : CoreTests::failedCancelRetryAndInvalidTerminalSnapshot()
+PASS   : CoreTests::backupAndPrimaryReplacementFailuresKeepValidCopy()
+PASS   : CoreTests::cleanupTestCase()
+Totals: 17 passed, 0 failed, 0 skipped, 0 blacklisted, 9ms
+********* Finished testing of CoreTests *********
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"flightcore" end time: Dec 03 07:32 WIB
+"flightcore" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: flightui
+2/2 Test: flightui
+Command: "/home/fast9/Secondary/CS5/cg/project/source/build/native/flightui_tests"
+Directory: /home/fast9/Secondary/CS5/cg/project/source/build/native
+"flightui" start time: Dec 03 07:32 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of UiTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 10.3.1 20210422 (Red Hat 10.3.1-1)), fedora 42
+PASS   : UiTests::initTestCase()
+PASS   : UiTests::importedModel()
+MESA: error: Failed to query drm device.
+glx: failed to create dri3 screen
+failed to load driver: iris
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+PASS   : UiTests::desktopScreensAndCreditsPreserveSession()
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+PASS   : UiTests::customDurationKeepsRouteReferenceAndDefaultsBackToRealFlight()
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+shader: MESA_SHADER_FRAGMENT
+source_blake3: {0xcf77ffa9, 0xbab6394b, 0x698e3d5a, 0x7d964227, 0xfc4056a5, 0x9890aab8, 0xeca3556d, 0xf2d6373b}
+name: GLSL10
+next_stage: MESA_SHADER_FRAGMENT
+num_ubos: 1
+outputs_written: 4
+subgroup_size: 1
+first_ubo_is_default_ubo: true
+flrp_lowered: true
+outputs: 1
+uniforms: 1
+decl_var uniform INTERP_MODE_NONE none vec4 fragmentColor (0, 0, 0)
+decl_var shader_out INTERP_MODE_NONE none highp vec4 fragColor (FRAG_RESULT_DATA0.xyzw, 0, 0)
+decl_var ubo INTERP_MODE_NONE none vec4[1] uniform_0 (0, 0, 0)
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:  // preds:
+    32    %0 = load_const (0x00000000)
+    32x4  %1 = @load_ubo (%0 (0x0), %0 (0x0)) (access=none, align_mul=1073741824, align_offset=0, range_base=0, range=16)
+    32    %2 = deref_var &fragColor (shader_out vec4)
+               @store_deref (%2, %1) (wrmask=xyzw, access=none)
+               // succs: b1
+    block b1:
+}
+
+PASS   : UiTests::completionSaveFailureNeverClaimsSuccess()
+PASS   : UiTests::actualProcessRecoveryAndSingleWriter()
+PASS   : UiTests::nonCoreContextReportsRequirementAndKeepsControls()
+PASS   : UiTests::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 16345ms
+********* Finished testing of UiTests *********
+<end of output>
+Test time =  16.38 sec
+----------------------------------------------------------
+Test Passed.
+"flightui" end time: Dec 03 07:32 WIB
+"flightui" time elapsed: 00:00:16
+----------------------------------------------------------
+
+End testing: Dec 03 07:32 WIB

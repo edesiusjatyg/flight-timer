@@ -1,0 +1,10 @@
+{
+  "source_commit": "0d69eaf890ad2e11f21a2668577d7f21768f9a94",
+  "workflow_run": 46842394410,
+  "portable_artifact_id": 15585417307,
+  "sha256": "c75332c4b62e96802e5da05d9131e34abb16466ecc1889d4dd83593b93c3549f",
+  "bytes": 18274224,
+  "native_machine": "AMD64",
+  "inventory_files": 72,
+  "manual_windows_test": "pending"
+}

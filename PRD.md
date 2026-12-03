@@ -1,141 +1,168 @@
 # PRD Flight Timer
 
-Versi 4.0, 2 Desember 2026  
-Target aplikasi lengkap untuk tugas kampus  
-Deliverable aplikasi Windows portable dalam satu file distribusi .exe
+Versi 5.1 — 3 Desember 2026
 
-## 1. Ringkasan produk
+Status: spesifikasi produk dan implementasi
 
-Flight Timer adalah aplikasi desktop Windows untuk satu pengguna yang menjalankan sesi fokus sebagai perjalanan pesawat virtual. Pengguna memilih rute penerbangan nyata, melihat durasinya, kemudian memulai sesi. Globe Bumi dan pesawat 3D dirender langsung dengan OpenGL untuk memperlihatkan progres waktu. Sesi yang ditutup otomatis dijeda dan dapat dilanjutkan saat aplikasi dibuka lagi. Riwayat serta statistik tersimpan di komputer pengguna.
+Deliverable: aplikasi desktop Windows portable dalam satu file distribusi FlightTimer.exe
 
-Program, runtime, aset 3D, tekstur, font, dan katalog rute disertakan dalam file distribusi FlightTimer.exe. Semua fitur utama dapat digunakan offline sejak peluncuran pertama. Pengguna cukup menjalankan file tersebut pada Windows yang kompatibel.
+## 1. Tujuan dan batas dokumen
 
-Data yang berubah selama penggunaan disimpan otomatis sebagai file lokal di folder data aplikasi Windows. File distribusi executable memuat program dan aset, sedangkan file data menyimpan progres yang perlu diperbarui. Membawa executable saja ke komputer lain memulai profil lokal komputer tersebut. Pemindahan riwayat dilakukan melalui penyalinan/backup data lokal.
+Flight Timer adalah aplikasi desktop Windows untuk satu pengguna lokal. Aplikasi membingkai sesi fokus sebagai penerbangan virtual: pengguna memilih rute nyata dan durasi penerbangan, memulai sesi, lalu mengikuti perjalanan pesawat pada globe 3D. Timer, sesi, dan riwayat tetap konsisten setelah pause, penutupan aplikasi, pemulihan, dan restart komputer.
 
-## 2. Keputusan terbaru pengguna
+PRD ini menetapkan kebutuhan v5.1 untuk aplikasi lengkap tugas kampus dan menjadi pegangan UI/UX serta implementasi native. PRD menetapkan perilaku serta hierarki visual, bukan hasil build atau bukti kelulusan acceptance.
+
+Implementasi tetap aplikasi offline C++17/Qt dengan scene OpenGL langsung, model pesawat GLB impor, profil lokal, dan paket Windows portable satu file. Pada booking baru, mode durasi default adalah Asli; pengguna juga dapat memilih mode Custom dengan target 1–1440 menit. UI memakai satu field Durasi penerbangan untuk nilai target terpilih. Mode Demo secara eksplisit memakai target 60 detik dan tetap terpisah dari statistik normal.
+
+## 2. Keputusan produk dan lingkup
+
+### 2.1 Keputusan yang dikunci
 
 | Area | Keputusan |
 | --- | --- |
-| Bentuk aplikasi | Windows executable .exe |
-| Pengguna | Satu pengguna lokal |
-| Kemandirian | Aplikasi standalone, self-contained, dan tidak membutuhkan koneksi internet |
-| Credits | Tampilan berisi nama dan NIM seluruh pembuat, dapat diakses pengguna |
-| Koneksi luar | Seluruh fitur utama berjalan tanpa API eksternal |
-| Teknologi grafis | Wajib ada penggunaan OpenGL langsung, diterapkan pada scene Bumi dan pesawat |
-| Model 3D | Boleh memakai model yang sudah dibuat, minimal satu model 3D diimpor sebagai aset |
-| Visual | Bumi dan pesawat 3D |
-| Rute dan durasi | Rute yang dipilih menentukan durasi fokus berdasarkan penerbangan nyata |
-| Penutupan aplikasi | Sesi otomatis paused |
-| Target | Aplikasi lengkap siap dipakai untuk tugas kampus |
-| Referensi tampilan | Desain Google Stitch pada presentasi, merupakan prototype visual |
+| Platform dan bentuk | Aplikasi native Windows x64; deliverable satu file distribusi FlightTimer.exe |
+| Pengguna dan data | Satu profil lokal, tanpa akun; data disimpan di komputer pengguna |
+| Teknologi | C++17, Qt 6 Widgets, desktop OpenGL langsung |
+| Scene | Globe Bumi, lintasan, dan pesawat 3D; minimal satu model pesawat impor format GLB |
+| Durasi sesi | Booking baru default ke mode Asli; mode Custom 1–1440 menit tersedia dan dihitung sebagai sesi normal; UI menampilkan satu field Durasi penerbangan |
+| Timer | Waktu aktif berbasis clock monotonic; pause tidak dihitung |
+| Penutupan dan pemulihan | Penutupan normal auto-pause; checkpoint crash dipulihkan sebagai paused |
+| Mode demo | Sesi eksplisit berdurasi 60 detik, diberi label, dikecualikan dari statistik normal |
+| Desain visual | Redesign desktop menyeluruh dengan referensi kuat pada tampilan gelap FocusFlight yang dipilih pengguna |
+| Bahasa antarmuka | Bahasa Indonesia yang fungsional, tanpa teks motivasi atau filler |
+| Credits | Panel yang dapat dijangkau pengguna dan menampilkan empat nama serta NIM final di bagian 4.8 |
+| Koneksi | Fitur aplikasi berjalan offline sejak first launch; tidak ada API eksternal saat runtime |
 
-Versi ini menggantikan PRD v3.0. Stack implementasi berubah menjadi C++ dan Qt dengan rendering OpenGL langsung. Rancangan memakai profil lokal langsung, file penyimpanan lokal, dan distribusi Windows. Kebutuhan login, autentikasi cloud, PostgreSQL/Xata, deployment Vercel, serta HTTP API dari versi sebelumnya dicabut dari scope implementasi aktif.
+### 2.2 Termasuk dalam versi ini
 
-Deadline yang dicatat dalam interview sebelumnya adalah 2 Desember 2026. Prioritas implementasi adalah alur lengkap, penggunaan OpenGL yang dapat dibuktikan, persistensi, dan executable yang diuji pada Windows.
+- Booking rute, pilihan mode Asli atau Custom untuk Durasi penerbangan, dan aktivitas opsional.
+- Boarding pass/ringkasan sebelum sesi dimulai.
+- Penerbangan 3D dengan countdown, pause, resume, dan akhir sesi.
+- Orbit/rotate, zoom, reset kamera, dan pilihan pencahayaan siang/malam.
+- Layar kedatangan setelah sesi normal selesai serta pembuatan sesi berikutnya.
+- Riwayat, statistik dasar, dan pemisahan sesi demo.
+- Pengaturan lokal, Credits, persistensi, pemulihan data, dan penanganan error.
+- Distribusi portable Windows offline beserta bukti pengujian aktual.
 
-## 3. Stack dan arsitektur yang ditetapkan
+### 2.3 Tidak termasuk dalam versi ini
 
-Pilihan berikut menjadi baseline implementasi. Requirement pengguna adalah penggunaan OpenGL pada sebagian aplikasi. PRD ini menempatkannya pada seluruh scene penerbangan 3D agar implementasi dan bukti demonstrasinya jelas.
+Tidak ada pemblokiran aplikasi, audio/ambience, keanggotaan atau membership, sinkronisasi, login, multiplayer, leaderboard, kursi/seat selection, rute acak, pencarian penerbangan live, cuaca real-time, pembayaran, telemetry, built-in export/import backup, atau auto-update online. Pengguna tetap dapat bekerja di aplikasi lain ketika timer berjalan. Fitur yang tidak termasuk ini tidak boleh muncul sebagai kontrol aktif atau seolah-olah tersedia.
 
-| Komponen | Pilihan |
+## 3. Perjalanan utama dan perilaku lintas layar
+
+1. Pengguna membuka FlightTimer.exe. Aplikasi memuat atau membuat profil lokal tanpa jaringan.
+2. Beranda memperlihatkan scene globe desktop sebagai kanvas utama. Navigasi utama menyediakan Beranda, Riwayat, Pengaturan, dan Credits. Tidak ada statistik inline di beranda.
+3. Pengguna memilih asal dan tujuan melalui kontrol booking ringkas serta kartu tujuan, lalu memilih mode Asli atau Custom. Booking baru default ke mode Asli. UI menampilkan satu nilai target berlabel Durasi penerbangan; durasi katalog tetap menjadi metadata rute.
+4. Pada boarding pass, pengguna boleh memasukkan label aktivitas. Kolom kosong berarti sesi tanpa label; teks panjang tetap terbaca dan tidak menutupi kontrol utama.
+5. Aplikasi menampilkan boarding pass berkontras kuat yang merangkum asal, tujuan, aktivitas, dan satu target sesi berlabel Durasi penerbangan. Mode Asli/Custom dan durasi katalog tidak ditampilkan sebagai nilai atau label terpisah. Demo menampilkan target 60 detik dan indikator Mode Demo.
+6. Saat pengguna memilih Mulai Penerbangan, controller menyimpan sesi dahulu. Countdown dan animasi dimulai setelah transisi tersimpan.
+7. Selama penerbangan, scene tetap dominan. Countdown, rute, progres, dan kontrol sesi ditampilkan ringkas. Pengguna dapat menjeda, melanjutkan, atau mengakhiri sesi melalui konfirmasi.
+8. Jika sesi dijeda atau aplikasi ditutup, waktu aktif dibekukan. Membuka aplikasi lagi menyediakan tindakan Lanjutkan, tanpa menghitung waktu aplikasi tertutup.
+9. Ketika target normal tercapai, hasil disimpan satu kali dan layar Kedatangan menampilkan ringkasan serta tindakan Sesi Baru dan Beranda.
+10. Riwayat dan statistik dibuka lewat navigasi khusus. Pengaturan dan Credits dibuka sebagai panel kontekstual. Membuka atau menutup panel tersebut tidak membuat sesi baru dan tidak mengubah timer.
+11. Mode Demo dipilih secara eksplisit dan meng-override target sesi menjadi 60 detik; UI menampilkan nilai tersebut di bawah Durasi penerbangan serta indikator Mode Demo. Demo tidak memakai target custom dan hasilnya tidak masuk agregasi statistik normal. Sesi Custom adalah sesi normal dan masuk statistik normal.
+
+## 4. Struktur layar dan spesifikasi UI/UX
+
+### 4.1 Prinsip komposisi desktop
+
+Redesign memakai bahasa visual gelap FocusFlight pada komposisi desktop penuh. Scene 3D menjadi ruang utama; navigasi ramping dan kontrol booking mengambang secara ringkas di atas scene. Kartu tujuan menampilkan pilihan rute tanpa membuat layout terasa seperti formulir besar. Hindari komposisi split tetap yang mengunci scene dan sidebar pada dua kolom permanen.
+
+Kontrol aktif penerbangan harus tenang dan sekunder terhadap scene, tetapi tetap mudah ditemukan dan dibaca. Boarding pass menjadi permukaan yang jelas berbeda dan sangat kontras terhadap tema gelap. Panel Kedatangan, Riwayat, Pengaturan, dan Credits dibuka sesuai konteks, menjaga hubungan dengan scene tanpa menampilkan semua panel sekaligus.
+
+Gunakan bahasa visual referensi sebagai inspirasi desain, bukan penyalinan aset, source code, atau implementasi. Tidak ada ketergantungan pada Apple Maps atau API peta eksternal. Rincian layout, warna, dan komponen final diserahkan kepada implementasi UI selama hierarki dan acceptance di PRD ini terpenuhi.
+
+### 4.2 Beranda dan booking
+
+- Kanvas scene Bumi 3D menjadi fokus visual desktop.
+- Navigasi utama tipis dan menyediakan akses Beranda, Riwayat, Pengaturan, serta Credits.
+- Kontrol booking kompak memuat asal, kartu tujuan, pilihan mode Asli (default) atau Custom, satu field berlabel Durasi penerbangan yang menampilkan target terpilih, dan aksi lanjut. Aktivitas opsional diisi pada langkah boarding pass.
+- Kartu destinasi menampilkan kota/kode bandara serta informasi yang perlu untuk membedakan rute; nilai durasi target hanya tampil pada field Durasi penerbangan.
+- Tujuan yang tersedia bergantung pada asal. Mode Asli memakai durasi katalog sebagai target; mode Custom mengganti target sesi tanpa mengubah metadata katalog. Durasi katalog tidak perlu ditampilkan terpisah.
+- Mode Custom menerima bilangan bulat 1–1440 menit dan inputnya bernilai awal 25 menit. Pertahankan nilai yang diedit saat pengguna berganti mode atau kembali ke draft selama aplikasi berjalan; jangan reset ke 25 menit setiap kali mode Custom dipilih. Mode sesi baru tetap default Asli.
+- Jika ada sesi paused, tampilkan Lanjutkan Penerbangan dengan state yang jelas. Jangan membuat sesi kedua aktif.
+- Beranda tidak menampilkan statistik atau metrik inline.
+- Satu nilai Durasi penerbangan ditampilkan dengan ukuran teks minimal 18 px pada ukuran jendela minimum dan standar.
+
+### 4.3 Boarding pass
+
+- Ringkas asal, tujuan, kode airport, aktivitas bila ada, serta target sesi.
+- Gunakan kontras visual kuat yang mudah dibedakan dari panel gelap sekelilingnya.
+- Tampilkan satu nilai target sesi di bawah label Durasi penerbangan. Jangan tampilkan label mode Asli/Custom atau nilai durasi katalog terpisah pada boarding pass.
+- Untuk Demo, field yang sama menampilkan 60 detik dan indikator Mode Demo; target ini meng-override pilihan durasi normal.
+- Sediakan Mulai Penerbangan dan Kembali; navigasi keyboard mencapai kedua aksi.
+- Kartu tidak menyiratkan pemilihan kursi atau durasi custom tanpa batas.
+
+### 4.4 Penerbangan aktif
+
+- Scene, posisi pesawat, dan progres rute mengikuti snapshot SessionController.
+- Countdown memakai format HH:MM:SS dengan caption generik WAKTU FOKUS TERSISA dan ukuran baca minimal 18 px. Jangan tampilkan label mode Asli/Custom atau durasi katalog pada penerbangan aktif.
+- Tampilkan asal/tujuan, status, progres, serta perkiraan selesai bila tersedia.
+- Kontrol Jeda/Lanjutkan dan Akhiri Sesi ringkas, tidak memenuhi scene, dan tidak mengaburkan status.
+- Akhiri Sesi meminta konfirmasi. Perjalanan yang berjalan tetap berjalan saat jendela diminimalkan atau pengguna berpindah aplikasi.
+- Mode Demo memiliki penanda Mode Demo yang jelas selama sesi.
+
+### 4.5 Kedatangan
+
+Setelah target tercapai, tampilkan layar/panel Kedatangan dengan asal, tujuan, aktivitas jika ada, satu target berlabel Durasi penerbangan, waktu aktif aktual, jarak rute, dan status selesai. Jangan tampilkan mode Asli/Custom atau metadata durasi katalog sebagai label/nilai terpisah. Sediakan Sesi Baru dan Beranda. Setelah penyimpanan berhasil, status selesai, waktu aktif aktual, dan aksi Sesi Baru yang aktif menyampaikan hasil akhir; jangan menampilkan pesan sukses simpan yang persisten. Jika gagal, waktu tetap berhenti pada target, status belum tersimpan ditampilkan, Coba simpan lagi tersedia, dan Sesi Baru dinonaktifkan sampai retry berhasil. Sesi batal memiliki status dan detail riwayat yang berbeda dari completed.
+
+### 4.6 Riwayat dan statistik
+
+Riwayat diakses dari navigasi, bukan ditampilkan sebagai statistik di beranda. Urutkan entri terbaru lebih dahulu. Setiap entri memuat aktivitas, asal/tujuan, tanggal mulai, satu pasangan waktu aktif/target, dan status. Jangan tampilkan nilai durasi katalog atau suffix mode Asli/Custom; sesi Demo tetap diberi indikator Mode Demo. Sesi paused dapat dikunjungi melalui Beranda untuk tindakan Lanjutkan yang jelas.
+
+Statistik dasar hanya berada di Riwayat. Perhitungan statistik diturunkan dari record sesi dan mengecualikan sesi demo sesuai bagian 6 dan 11. Tangani riwayat kosong dengan empty state informatif berbahasa Indonesia. Teks aktivitas yang panjang tidak boleh mendorong informasi penting keluar layar; teks dapat membungkus atau dipotong dengan cara yang tetap dapat diperiksa secara aksesibel.
+
+### 4.7 Pengaturan
+
+Pengaturan adalah panel kontekstual yang mudah ditutup dan mencakup:
+
+- Auto-rotate globe.
+- Mode pencahayaan siang/malam.
+- Reset kamera.
+- Lokasi absolut data lokal dan tindakan membuka folder tersebut.
+
+Preferensi tersimpan secara lokal. Perubahan kamera atau pencahayaan tidak memengaruhi waktu sesi.
+
+### 4.8 Credits
+
+Panel Credits dapat dibuka dari navigasi tanpa perlu memulai sesi. Nama dan NIM tampil lengkap, tidak memakai placeholder, tidak terpotong, dan dapat dibaca pada ukuran minimum. Panel dapat di-scroll bila tinggi jendela mengharuskannya. Tombol Kembali atau aksi tutup panel dapat digunakan dengan mouse maupun keyboard.
+
+| Nama lengkap | NIM |
 | --- | --- |
-| Bahasa | C++17 |
-| Framework desktop | Qt 6, Qt Widgets |
-| Scene 3D | QOpenGLWidget dengan desktop OpenGL 3.3 Core dan GLSL 330 |
-| Akses fungsi grafis | QOpenGLFunctions_3_3_Core dan pemanggilan API OpenGL langsung |
-| Import model | Assimp, baseline model pesawat GLB tanpa kompresi khusus |
-| Matematika 3D | QVector3D, QMatrix4x4, QQuaternion |
-| Pengendali timer | SessionController berbasis QObject, memakai clock monotonic |
-| Persistensi | QJsonDocument dan QSaveFile, schema version dan backup valid |
-| Komunikasi internal | Pemanggilan method dan Qt signals/slots |
-| Resource | Qt Resource System untuk katalog, shader, model, tekstur, ikon, dan font lokal |
-| Build | CMake dengan versi dependency dipin dan toolchain Windows yang konsisten |
-| Packaging | windeployqt, penyertaan dependency Assimp, lalu portable launcher satu file |
-| Output distribusi | FlightTimer.exe untuk Windows x64 |
+| Edesius Jaty Giovanni | 245150200111021 |
+| Alia Atikah Sana | 245150207111053 |
+| Bagas Aditha Pratama | 245150207111030 |
+| Yoga Kurniawan | 245150200111012 |
 
-UI menerima state dari satu SessionController. FlightSceneWidget membaca snapshot yang sama untuk menggambar scene. SessionController menjadi satu-satunya pemilik state sesi dan keputusan start, pause, resume, complete, serta cancel. Rendering tidak menulis progres atau menentukan hasil sesi.
+### 4.9 Ukuran, keyboard, dan teks
 
-Pisahkan modul sesuai tanggung jawab yang diperlukan, tanpa backend HTTP atau proses database. Struktur awal mencakup MainWindow, SessionController, LocalStore, RouteCatalog, FlightSceneWidget, dan ModelLoader. Gunakan Qt signals/slots untuk perubahan state dan hasil penulisan data.
+- Layout minimum yang didukung: 1024 × 640.
+- Ukuran verifikasi desktop standar: 1280 × 720.
+- Pada kedua ukuran, periksa tidak ada kontrol utama yang bertumpuk, terpotong, atau tertutup panel.
+- Semua aksi utama dapat dicapai dan diaktifkan dengan keyboard; urutan fokus mengikuti struktur layar, fokus terlihat, Escape/aksi kembali menutup panel yang sesuai tanpa merusak sesi.
+- Semua field memiliki label. Status error, loading, pemulihan, dan state sesi disampaikan dengan teks, bukan warna saja.
+- Label, error, konfirmasi, dan status menggunakan Bahasa Indonesia langsung. Hapus slogan, motivasi, kalimat dekoratif, deskripsi berulang, status sukses simpan permanen, dan placeholder yang menyerupai data. Tampilkan hanya label, nilai, kontrol, serta status/error yang diperlukan.
+- Gunakan label aksi yang jelas seperti Pilih Rute, Mulai Penerbangan, Jeda, Lanjutkan, Akhiri Sesi, Sesi Baru, Riwayat, Pengaturan, dan Credits.
+- Durasi rute dan countdown memakai ukuran teks minimal 18 px.
+- Uji kolom aktivitas dalam keadaan kosong serta dengan teks panjang; keduanya harus menjaga akses ke tombol utama dan ringkasan rute.
 
-Gunakan QLockFile untuk menjamin satu proses penulis per profil. QLocalServer/QLocalSocket boleh digunakan sebagai IPC lokal untuk meminta jendela yang sedang berjalan menjadi aktif ketika executable dibuka lagi. Ini hanya komunikasi pada komputer yang sama dan tidak memerlukan internet. Proses kedua tidak boleh menulis data profil.
+## 5. Katalog rute dan aturan durasi
 
-Gunakan rilis stabil Qt 6 dan Assimp yang kompatibel dengan toolchain yang dipilih. Catat versi persis, cara memperoleh dependency, dan konfigurasi build yang telah diuji. Jangan mencampur library MSVC dan MinGW dalam satu build. Untuk baseline, gunakan satu kit Qt MSVC x64 beserta dependency yang dibangun untuk kit tersebut.
+### 5.1 Aturan
 
-## 4. Definisi paket mandiri dan offline
+Booking baru selalu default ke mode Asli. Dalam mode ini target sesi normal sama dengan durasi katalog rute dengan rasio waktu 1 banding 1. Pengguna dapat memilih mode Custom dengan target bilangan bulat 1–1440 menit; nilai awal input custom adalah 25 menit. Pertahankan nilai yang diedit ketika pengguna berganti mode atau kembali ke draft selama aplikasi berjalan; jangan reset setiap kali mode Custom dipilih. Nilai custom yang tertahan tidak mengubah default mode Asli pada sesi baru.
 
-- File distribusi mengemas aplikasi native, Qt runtime yang dibutuhkan, Assimp, plugin Windows, aset, dan resource lokal.
-- Pengguna menjalankan aplikasi tanpa memasang Qt, compiler, CMake, database, atau web server.
-- Aplikasi berkomunikasi antarbagian melalui method dan signals/slots. Tidak ada panggilan API eksternal pada seluruh fitur versi tugas.
-- Katalog rute berupa data statis terkurasi yang dibundel saat build.
-- Model pesawat, tekstur Bumi, shader GLSL, font, ikon, dan audio yang digunakan harus tersedia lokal sejak peluncuran pertama.
-- Model GLB baseline memuat mesh dan tekstur yang diperlukan tanpa URL luar, Draco, KTX2, atau decoder tambahan yang tidak dibundel.
-- Aset dapat diakses melalui Qt Resource System. ModelLoader membaca GLB dari byte resource menggunakan Assimp, termasuk tekstur embedded jika dipakai.
-- Internet boleh digunakan developer untuk mengambil dependency, menyiapkan aset, dan memverifikasi katalog. Hasil akhir diuji dengan jaringan dimatikan sejak sebelum peluncuran pertama.
-- Seluruh layar dan fitur versi tugas harus berjalan offline, termasuk Credits, riwayat, pengaturan, pemulihan data, dan mode demo. Tidak ada aktivasi, login online, telemetry, font CDN, atau download aset saat runtime.
-- Pembaruan aplikasi dan katalog dilakukan melalui distribusi executable versi baru. Auto-update online masuk pengembangan berikutnya.
-- Satu file distribusi tidak berarti aplikasi memodifikasi isi executable untuk menyimpan progres. Launcher boleh mengekstrak runtime ke direktori sementara, sedangkan progres disimpan pada folder data aplikasi Windows yang stabil.
-- Windows dan driver GPU yang mendukung desktop OpenGL 3.3 tetap merupakan prasyarat perangkat. Paket tidak perlu menyertakan driver GPU.
+Durasi penerbangan asli adalah metadata rute yang tidak berubah dan dipakai sebagai target mode Asli. UI menampilkan satu target sesi dengan label Durasi penerbangan; nilai durasi katalog tidak perlu ditampilkan terpisah. Sesi Custom adalah sesi normal, masuk statistik normal, dan tidak menggunakan flag demo. Setelah sesi dimulai, mode, target, dan metadata durasi katalog sesi tidak dapat diedit; pause, resume, close/reopen, dan recovery mempertahankan nilai yang sama.
 
-## 5. Fitur wajib dan prioritas
+Setiap record rute memuat origin, destination, duration_seconds sebagai durasi penerbangan asli/referensi, duration_basis, source_url, verified_at, dan enabled. Simpan snapshot referensi rute dan target sesi secara terpisah dalam record sesi supaya perubahan katalog tidak mengubah riwayat. Tujuan dibatasi oleh asal; rute balik merupakan record tersendiri. Metadata URL sumber lokal tidak dibuka otomatis oleh aplikasi.
 
-### Wajib selesai untuk versi tugas
+Data airport memuat ID, nama kota, negara, kode IATA, latitude, longitude, dan timezone. Jarak dihitung dari great-circle antairport dan dilabeli Jarak rute.
 
-1. Beranda yang langsung dapat dipakai dengan satu profil lokal.
-2. Globe Bumi bertekstur, model pesawat 3D impor, dan jalur penerbangan yang dirender langsung melalui OpenGL.
-3. Pemilihan asal/tujuan dari katalog rute beserta durasi referensi.
-4. Label aktivitas opsional dan boarding pass sederhana.
-5. Countdown, progres rute, pause, resume, dan pembatalan melalui konfirmasi.
-6. Auto-pause saat aplikasi ditutup serta pemulihan saat dibuka kembali.
-7. Penyimpanan lokal yang bertahan setelah restart aplikasi/komputer.
-8. Ringkasan pendaratan, riwayat, dan statistik dasar.
-9. Rotate, zoom, reset kamera, serta pengaturan pencahayaan siang/malam.
-10. Mode demo 60 detik dengan penanda dan pengecualian dari statistik normal.
-11. Build Windows portable yang sudah diuji dalam keadaan offline.
-12. Tampilan Credits yang dapat diakses pengguna, berisi nama dan NIM seluruh pembuat aplikasi.
+### 5.2 Katalog minimum
 
-### Setelah alur inti berfungsi
+Nilai rentang yang dikutip sumber ditetapkan sebagai nilai representatif katalog. Verifikasi kecocokan airport/kota saat menyiapkan seed.
 
-Audio ambience lokal, suara selesai, ekspor/impor backup melalui dialog file, dan polishing animasi dapat dikerjakan jika waktu tersedia. Multi-user, sinkronisasi cloud, login, pembayaran, pemblokiran aplikasi, multiplayer, leaderboard, pencarian penerbangan live, dan cuaca real-time masuk pengembangan berikutnya.
-
-## 6. Alur penggunaan dan layar
-
-1. Pengguna menjalankan FlightTimer.exe.
-2. Aplikasi memuat profil dan riwayat lokal. Pada penggunaan pertama, aplikasi membuat data awal otomatis.
-3. Beranda menampilkan globe Bumi dan tombol Mulai Perjalanan. Jika ada sesi paused, tampilkan Lanjutkan Perjalanan.
-4. Pengguna memilih asal, lalu tujuan dari rute yang tersedia, kemudian membaca durasi penerbangan referensi.
-5. Pengguna dapat mengisi aktivitas, misalnya Mengerjakan laporan CG.
-6. Boarding pass memperlihatkan asal, tujuan, aktivitas, dan durasi.
-7. Saat Mulai Penerbangan ditekan, SessionController membuat dan menyimpan sesi, kemudian memulai waktu aktif.
-8. UI menampilkan countdown dan pesawat mengikuti rute berdasarkan progres SessionController.
-9. Pengguna dapat menjeda, melanjutkan, atau membatalkan sesi.
-10. Ketika durasi aktif terpenuhi, SessionController menyimpan completed dan UI menampilkan pendaratan.
-11. Pengguna membuka riwayat atau membuat perjalanan baru.
-12. Pengguna dapat membuka Credits dari beranda atau menu aplikasi, termasuk sebelum memulai sesi.
-
-| Layar/panel | Komponen |
-| --- | --- |
-| Beranda | Globe, Mulai Perjalanan, Lanjutkan jika ada, akses riwayat, pengaturan, dan Credits |
-| Pilihan rute | Asal, tujuan, durasi referensi, aktivitas opsional, preview lintasan |
-| Boarding pass | Ringkasan dan tombol mulai/kembali |
-| In-flight | Rute, pesawat, HH:MM:SS, persentase, perkiraan selesai, Jeda/Lanjutkan, Akhiri Sesi |
-| Pendaratan | Durasi fokus, jarak rute, progres 100%, penerbangan baru dan beranda |
-| Riwayat | Sesi selesai/dibatalkan, detail, dan statistik |
-| Pengaturan | Rotasi globe, mode pencahayaan, reset kamera, lokasi data lokal |
-| Credits | Nama dan NIM seluruh pembuat, tombol kembali, informasi aplikasi opsional |
-
-Gunakan layout desktop yang memanfaatkan ruang horizontal dan tetap nyaman saat jendela diperkecil. Target minimum layout 1024 × 640. Desain mobile pada Stitch diadaptasi ke jendela desktop dengan hierarki dan tema yang sama.
-
-## 7. Rute, durasi, dan data penerbangan
-
-Durasi fokus mengikuti referensi penerbangan nyata dengan rasio waktu 1 banding 1. Pengguna memilih rute setelah melihat durasi tersebut. Sesi panjang dapat diselesaikan dalam beberapa periode melalui pause dan resume.
-
-Setiap rute memiliki origin, destination, duration_seconds, duration_basis, source_url, verified_at, dan enabled. Durasi referensi disimpan bersama sumber terbitan maskapai. Kondisi operasional dan jadwal dapat menyebabkan durasi aktual berbeda. UI memakai label Durasi penerbangan referensi.
-
-### Katalog minimum
-
-Pilihan berikut memakai referensi yang sudah ditelusuri dalam PRD sebelumnya. Agent memverifikasi kecocokan airport/kota saat menyiapkan seed. Nilai representatif dari sumber berupa rentang dicatat secara eksplisit sebagai pilihan katalog.
-
-| Asal | Tujuan | Durasi referensi | Dasar |
+| Asal | Tujuan | Durasi katalog (metadata, menit) | Dasar |
 | --- | --- | --- | --- |
 | Jakarta CGK | Surabaya SUB | 95 menit | Garuda, sekitar 1 jam 35 menit |
 | Denpasar DPS | Surabaya SUB | 75 menit | Garuda, sekitar 1 jam 15 menit |
@@ -144,293 +171,272 @@ Pilihan berikut memakai referensi yang sudah ditelusuri dalam PRD sebelumnya. Ag
 | Singapura SIN | Nagoya NGO | 400 menit | Singapore Airlines, sekitar 6 jam 40 menit |
 | Singapura SIN | Fukuoka FUK | 360 menit | Singapore Airlines, sekitar 6 jam |
 
-- Data airport memuat ID, nama kota, negara, kode IATA, latitude, longitude, dan timezone.
-- Tujuan dibatasi pada rute yang tersedia dari asal. Rute balik merupakan record terpisah dengan durasi tersendiri.
-- Pengguna melihat durasi sebelum mulai. Durasi mode normal berasal dari katalog.
-- Simpan snapshot rute dan durasi dalam sesi agar pembaruan katalog menjaga riwayat konsisten.
-- Countdown memakai HH:MM:SS untuk mendukung sesi panjang.
-- Perkiraan selesai dihitung dari waktu sekarang ditambah sisa durasi aktif, lalu diperbarui ketika resume.
-- Jarak rute memakai jarak great-circle antarairport dan berlabel Jarak rute.
-- Catatan URL sumber tersedia sebagai metadata lokal. Penggunaan aplikasi tidak membuka sumber tersebut secara otomatis.
+Countdown mendukung HH:MM:SS untuk semua durasi rute dan target custom hingga 1440 menit. Perkiraan selesai berasal dari waktu kalender saat ini ditambah sisa waktu aktif dan diperbarui saat resume. Jam kalender hanya untuk timestamp riwayat/perkiraan selesai, bukan sumber hitung durasi.
 
-## 8. Implementasi OpenGL dan aset 3D
+## 6. Mode Demo dan pemisahan data
 
-### 8.1 Pemenuhan requirement OpenGL
+Mode Demo adalah pilihan eksplisit berdurasi tepat 60 detik yang meng-override target Asli maupun Custom. UI menampilkan target 60 detik di bawah field Durasi penerbangan dan memberi indikator Mode Demo sepanjang alur. Demo tidak memakai atau menyimpan target custom; schema menyimpannya sebagai duration_mode=real_flight, is_demo=true, dan target_ms=60000, serta membedakannya dari sesi normal di riwayat. Durasi Custom memakai is_demo=false. Sesi demo tidak masuk total fokus, penerbangan selesai, kota dikunjungi, atau jarak terkumpul statistik normal.
 
-Scene utama harus memakai QOpenGLWidget dengan desktop OpenGL secara eksplisit. UI lain boleh memakai Qt Widgets biasa. Penggunaan OpenGL harus dapat ditelusuri dari inisialisasi context sampai draw call pada source code.
+## 7. State dan aturan timer
 
-Sebelum membuat widget, minta context desktop OpenGL 3.3 Core melalui QSurfaceFormat. Saat context tersedia, periksa versi, profile, dan isOpenGLES. Catat vendor, renderer, versi OpenGL, dan GLSL untuk bukti demonstrasi. Context OpenGL ES atau context desktop di bawah target tidak memenuhi baseline ini. Jika tidak kompatibel, tampilkan kebutuhan perangkat dengan jelas dan jangan mengklaim renderer OpenGL berhasil dijalankan.
+### 7.1 State sesi
 
-| Tahap | Implementasi |
-| --- | --- |
-| initializeGL | Inisialisasi fungsi OpenGL, depth testing, shader, VAO, VBO, EBO, dan tekstur |
-| resizeGL | Perbarui aspect ratio, projection matrix, dan viewport sesuai ukuran framebuffer |
-| paintGL | Bersihkan color/depth buffer, pasang uniform, lalu gambar Bumi, pesawat, marker, dan rute |
-| Draw call | Gunakan glDrawElements atau glDrawArrays untuk geometri scene |
-| Cleanup | Hapus resource GPU ketika context yang benar sedang current dan tangani pembuatan ulang context |
-
-Shader GLSL menerapkan transformasi model, view, dan projection, texture sampling, serta pencahayaan sederhana. Gunakan resource GPU yang dibuat dengan context valid. Jangan membuat buffer, texture, atau shader dalam constructor sebelum context tersedia.
-
-### 8.2 Objek dan aset
-
-- Bumi berupa sphere bertekstur. Mesh sphere boleh dibuat secara prosedural atau diimpor.
-- Pesawat wajib berupa model 3D impor pada paket final, dengan format baseline GLB. Model yang sudah dibuat boleh digunakan.
-- Assimp membaca mesh, indeks, normal, UV, dan material yang relevan. Data tersebut diunggah ke buffer OpenGL dan digambar oleh renderer aplikasi.
-- Minimal satu aset model 3D impor harus benar-benar dimuat dan dirender. Screenshot atau sprite pesawat tidak memenuhi requirement ini.
-- Normalisasi skala dan orientasi model agar arah depan pesawat sesuai arah terbang. Gunakan shader sederhana dengan material dasar, tanpa keharusan membuat renderer PBR penuh.
-- Batasi kompleksitas model dan resolusi tekstur sesuai perangkat demo. Cantumkan sumber, pembuat, lisensi, dan modifikasi aset dalam repository.
-- Fallback geometris boleh membantu pengembangan. Build final tetap harus lulus pengujian dengan model impor yang ditetapkan.
-
-### 8.3 Geometri rute dan animasi
-
-Konversi latitude dan longitude airport menjadi titik pada sphere dengan satu konvensi sumbu yang terdokumentasi. Selaraskan orientasi mesh dan offset UV tekstur Bumi dengan posisi marker. Verifikasi Jakarta, Denpasar, Surabaya, dan Singapura secara visual.
-
-Lintasan menggunakan interpolasi great-circle di antara dua arah unit sphere, kemudian dinaikkan sedikit dari permukaan. Pesawat bergerak berdasarkan progress waktu aktif, dengan posisi awal, tengah, dan akhir yang sesuai pada 0%, 50%, dan 100%. Orientasi pesawat mengikuti tangent lintasan dan arah atas lokal. Tangani rute degenerat tanpa pembagian nol.
-
-Timer dan animasi memakai snapshot yang sama. Saat pause, progres rute dan posisi pesawat berhenti. Kamera masih dapat diputar. Rotasi globe, marker, rute, dan pesawat harus memakai parent transform yang konsisten agar objek tidak terlepas dari posisi geografisnya.
-
-### 8.4 Kamera, cahaya, dan kinerja
-
-- Sediakan orbit/rotate, zoom dengan batas wajar, dan reset kamera.
-- Mode siang/malam mengubah pengaturan cahaya visual. Fitur ini tidak memerlukan data astronomi atau cuaca live.
-- Simpan auto_rotate dan lighting_mode sebagai preferensi lokal.
-- Target awal minimal 30 FPS pada laptop Windows demonstrasi dengan ukuran jendela 1280 × 720. Catat perangkat dan kondisi pengukurannya.
-- QTimer dapat meminta repaint saat scene terlihat. Saat minimized, repaint boleh dihentikan untuk menghemat resource, sementara timer fokus tetap berjalan.
-- Pemuatan atau pemrosesan aset tidak boleh memblokir event loop dalam waktu lama. Jika memakai worker, operasi GPU tetap dilakukan pada context yang sesuai.
-- Jika shader atau model gagal dimuat, tampilkan error yang bisa ditindaklanjuti dan pertahankan akses ke kontrol sesi. Error tersebut tetap merupakan kegagalan acceptance scene pada build final.
-- Seluruh path resource harus independen dari current working directory.
-
-### 8.5 Bukti untuk tugas Komputer Grafis
-
-README dan demo harus menunjuk implementasi OpenGL, model impor, buffer geometri, shader, texture mapping, transformasi, pencahayaan, kamera perspektif, serta animasi pesawat. Sertakan tangkapan scene dan informasi context dari build Windows yang diuji. Pemakaian model siap pakai tetap diikuti implementasi rendering dan transformasi di dalam aplikasi.
-
-## 9. Timer dan state machine
-
-| State | Makna | Transisi |
+| State | Arti | Transisi sah |
 | --- | --- | --- |
-| Draft | Pengaturan dan preview sebelum sesi dibuat | Running setelah start tersimpan |
-| Running | Waktu fokus sedang dihitung SessionController | Paused, Completed, Cancelled |
+| Draft | Pilihan rute/aktivitas dan preview sebelum sesi dibuat | Running setelah start tersimpan |
+| Running | Segmen waktu aktif sedang dihitung controller | Paused, Completed, Cancelled |
 | Paused | Akumulasi waktu dibekukan | Running atau Cancelled |
-| Completed | Target durasi tercapai dan hasil tersimpan | Final |
-| Cancelled | Pengguna menghentikan lebih awal | Final |
+| Completed | Target tercapai; hasil final dapat masih menunggu retry bila penyimpanan gagal | Final; retry penyimpanan memakai ID yang sama |
+| Cancelled | Pengguna mengakhiri sebelum target setelah konfirmasi | Final |
 
-SessionController memakai QElapsedTimer atau abstraksi clock monotonic yang setara untuk menghitung waktu aktif. QTimer hanya memicu evaluasi dan pembaruan UI, bukan menghitung waktu dengan menjumlahkan jumlah tick. Pengubahan jam Windows tidak mengubah progres. Timestamp kalender digunakan untuk tanggal riwayat dan perkiraan selesai.
+Hanya satu sesi running atau paused yang dapat dimiliki profil. Membuat sesi lain mengarahkan pengguna ke sesi tersebut. Klik ganda, retry, atau signal ganda tidak boleh menggandakan sesi, waktu, hasil, atau statistik.
 
-Waktu aktif merupakan akumulasi segmen running, dibatasi target_ms. Progress adalah waktu aktif dibagi target. Waktu pause tidak dihitung. Posisi pesawat diturunkan dari progress yang sama. Jika event loop terlambat memproses pembaruan, controller menghitung ulang selisih waktu monotonic yang sebenarnya.
+### 7.2 Clock dan akumulasi
 
-Start dan resume harus memiliki hasil persistensi yang jelas sebelum segmen running baru dimulai. Pause membekukan waktu terlebih dahulu, kemudian menyimpan hasil. Saat target tercapai, bekukan nilai pada target dan simpan completed tepat satu kali. UI membedakan sedang menyimpan, tersimpan, dan gagal simpan. Retry menggunakan identitas sesi yang sama dan tidak menambahkan waktu atau hasil ganda.
+SessionController berbasis QObject merupakan satu-satunya pemilik state sesi dan keputusan start, pause, resume, complete, serta cancel. Pakai QElapsedTimer atau clock monotonic setara. QTimer hanya memicu evaluasi dan refresh UI; timer tidak menghitung dengan menjumlahkan tick. Perubahan jam Windows tidak mengubah progres.
 
-### Pause otomatis dan lifecycle
+Waktu aktif adalah akumulasi segmen running dan dibatasi target_ms. Waktu pause tidak dihitung. Progress adalah waktu aktif dibagi target sesi tersimpan; posisi pesawat berasal dari rasio active_ms/target_ms yang sama untuk mode real_flight, custom, dan demo. Jika event loop terlambat, hitung selisih monotonic sebenarnya. Countdown mendukung integer 64-bit dan HH:MM:SS.
 
-| Peristiwa | Perilaku |
+Start dan resume baru memulai segmen setelah hasil penyimpanan transisi yang diperlukan berhasil. Pause membekukan waktu terlebih dahulu kemudian meminta penyimpanan. Saat target tercapai, bekukan nilai tepat pada target dan simpan completed tepat satu kali. UI boleh menampilkan status penyimpanan sementara; setelah sukses, status selesai, durasi aktual, dan aksi Sesi Baru yang aktif menyampaikan hasil tanpa pesan sukses simpan persisten. Retry memakai ID sesi yang sama dan tidak menggandakan waktu atau hasil. Jika penyimpanan gagal, pertahankan state transisi sebagai belum tersimpan dan jangan menjalankan state berikutnya yang mensyaratkan commit; untuk completion, waktu tetap beku tepat pada target. Tampilkan error dan jalur coba lagi/kembali yang menjaga state.
+
+### 7.3 Lifecycle, tutup, crash, dan sleep
+
+| Peristiwa | Perilaku wajib |
 | --- | --- |
-| Klik Jeda | Bekukan waktu aktif dan simpan paused |
-| Klik Lanjutkan | Simpan transisi lalu mulai segmen monotonic baru |
-| Diminimalkan atau berpindah ke program lain | Sesi tetap berjalan, rendering boleh berhenti sementara |
-| Tutup jendela atau pilih Keluar | Pause, simpan, kemudian tutup aplikasi |
-| Windows suspend/hibernate | Bekukan sesi dan simpan checkpoint ketika notifikasi tersedia |
-| Windows resume | Tetap paused dan tunggu Lanjutkan |
-| Scene OpenGL gagal atau dibuat ulang | Controller dan data sesi tetap tersedia, UI menampilkan error scene |
-| Proses crash, force kill, atau listrik mati | Pada startup pulihkan checkpoint sebagai paused |
+| Jeda | Bekukan akumulasi monotonic, simpan paused |
+| Lanjutkan | Simpan transisi, mulai segmen monotonic baru |
+| Minimize / pindah aplikasi | Sesi tetap running; rendering boleh berhenti |
+| Tutup / Keluar normal | Auto-pause dan simpan sebelum jendela ditutup |
+| Windows suspend/hibernate | Bekukan dan checkpoint bila notifikasi tersedia |
+| Windows resume | Tetap paused; jangan menghitung waktu sleep |
+| Crash, force kill, listrik mati | Pulihkan checkpoint terakhir sebagai paused |
+| Scene OpenGL gagal atau dibuat ulang | Sesi/controller/data tetap ada; tampilkan error scene |
 
-Tangani penutupan normal melalui closeEvent dan jalur Keluar yang sama. Tahan penutupan sampai penyimpanan selesai, cegah pemanggilan berulang, lalu keluar. Jika gagal menyimpan, tampilkan coba lagi atau kembali ke aplikasi. Jangan mengandalkan destructor atau aboutToQuit sebagai satu-satunya kesempatan menyimpan.
+Simpan checkpoint running setiap 5 detik serta pada start, pause, resume, cancel, complete, dan close. Pada startup, record running dipulihkan sebagai paused pada akumulasi checkpoint terakhir. Jangan menghitung waktu saat aplikasi tertutup atau menyelesaikan sesi berdasarkan waktu kalender. Crash dapat kehilangan sekitar satu interval checkpoint ditambah ketidakpastian I/O/sistem; dokumentasikan batas ini.
 
-Integrasikan notifikasi daya Windows melalui native event filter dan WM_POWERBROADCAST untuk suspend/resume. Monotonic clock sendiri tidak cukup untuk mengecualikan sleep. Pada resume, tangani pemulihan sebelum evaluasi completion agar selisih selama sleep tidak menghasilkan completed. Jika notifikasi sebelum suspend tidak sempat ditangani, gunakan checkpoint terakhir sebagai batas pemulihan yang konservatif. Verifikasi perilaku pada perangkat Windows target dan dokumentasikan keterbatasan notifikasi OS.
+Pada Windows, tangani notifikasi daya melalui native event filter dan WM_POWERBROADCAST untuk suspend/resume. Monotonic clock saja tidak mengecualikan sleep. Proses pemulihan harus dijalankan sebelum evaluasi completion. Jika notifikasi suspend tidak sempat tercatat, gunakan checkpoint terakhir secara konservatif. Verifikasi pada perangkat Windows target dan catat keterbatasan notifikasi OS.
 
-Simpan checkpoint running setiap 5 detik serta pada start, pause, resume, cancel, complete, dan close. Setiap record running pada startup dipulihkan menjadi paused pada akumulasi checkpoint terakhir. Jangan menambahkan waktu selama aplikasi tertutup atau menyelesaikan sesi karena waktu kalender telah lewat.
+Tangani closeEvent dan jalur Keluar yang sama. Tahan penutupan sampai penyimpanan selesai, cegah close berulang, lalu keluar. Jika simpan gagal, berikan pilihan coba lagi atau kembali ke aplikasi; jangan mengandalkan destructor atau aboutToQuit sebagai satu-satunya kesempatan simpan.
 
-Crash dapat kehilangan sekitar satu interval checkpoint, dengan tambahan ketidakpastian akibat I/O atau kegagalan sistem. Dokumentasikan batas ini. Hindari pekerjaan berat yang memblokir event loop dan menunda checkpoint.
+## 8. Data lokal, persistensi, dan pemulihan
 
-Hanya satu sesi running/paused yang dapat dimiliki profil. Start baru mengarahkan pengguna ke sesi tersebut. Klik ganda dan retry tidak boleh menggandakan sesi, akumulasi waktu, atau statistik.
+### 8.1 Penyimpanan
 
-## 10. Penyimpanan lokal
+Gunakan QStandardPaths::AppDataLocation dengan organizationName dan applicationName yang stabil sejak versi awal, di subfolder data aplikasi yang dapat ditulis. Lokasi tidak bergantung pada direktori ekstraksi launcher atau current working directory. Tampilkan lokasi absolut aktual di Pengaturan dan dokumentasikan di README.
 
-Gunakan direktori stabil dari QStandardPaths::AppDataLocation, dengan organizationName dan applicationName yang ditetapkan sejak versi awal. Letakkan data pada subfolder app-data. Tampilkan lokasi absolut aktual pada Pengaturan dan dokumentasikan pada README. Lokasi data tidak mengikuti direktori ekstraksi launcher atau current working directory.
-
-| Berkas | Isi |
+| Berkas | Fungsi |
 | --- | --- |
-| state.json | schema_version, revision, active_session_id, daftar sesi, preferensi |
-| state.backup.json | Snapshot valid sebelumnya untuk pemulihan |
-| File temporary penulisan | Kandidat snapshot baru sebelum commit |
+| state.json | schema_version=2, revision, active_session_id, sesi, preferensi |
+| state.backup.json | Snapshot valid sebelumnya |
+| Temporary write file | Kandidat snapshot baru sebelum commit |
 
-Data satu sesi memuat ID, snapshot rute, aktivitas, target_ms, accumulated_active_ms, state, started_at, ended_at, pause_reason, dan is_demo. Gunakan ID unik dan integer 64-bit untuk perhitungan durasi. Preferensi memuat auto_rotate dan lighting_mode. Validasi nilai, state, hubungan sesi aktif, serta batas durasi sebelum memakai data.
+Schema 2 menyimpan record sesi dengan ID, snapshot rute termasuk durasi referensi, aktivitas, duration_mode (`real_flight` atau `custom`), target_ms, accumulated_active_ms, state, started_at, ended_at, pause_reason, dan is_demo. Pada sesi normal custom, target_ms menyimpan target custom dan snapshot rute tetap menyimpan durasi referensi aslinya. Mode dan target sesi aktif tidak boleh berubah saat recovery. Preferensi hanya mencakup auto_rotate dan lighting_mode; mode custom tidak menjadi default booking baru. Validasi schema, nilai, hubungan sesi aktif, status, ID, dan batas target sebelum memakai data.
 
-LocalStore menjadi satu-satunya akses penyimpanan. Serialisasikan penulisan agar checkpoint dan aksi pengguna tidak saling menimpa. Jika menggunakan worker I/O, kirim snapshot immutable dengan nomor revision dan tunggu hasil yang sesuai. Jangan menulis revision lama setelah revision baru.
+LocalStore adalah satu-satunya akses persistensi. Serialisasikan write agar checkpoint dan aksi pengguna tidak saling menimpa. Bila memakai worker I/O, gunakan snapshot immutable dan revision; jangan menulis revision lama setelah yang baru.
 
-Gunakan QJsonDocument untuk serialisasi dan QSaveFile untuk commit kandidat di direktori yang sama. Nonaktifkan direct-write fallback agar kegagalan membuat file sementara tidak menimpa file utama secara langsung. Periksa hasil write dan commit. Pertahankan backup snapshot valid sebelumnya dengan prosedur yang tidak menghancurkan salinan valid terakhir jika commit gagal. Atomic commit membantu menghindari file setengah tertulis, tetapi tidak menjamin bebas kehilangan data saat kerusakan perangkat atau listrik mati.
+Gunakan QJsonDocument dan QSaveFile untuk commit atomik di direktori yang sama. Matikan direct-write fallback. Periksa hasil write dan commit. Pertahankan backup valid terakhir tanpa menghancurkannya bila commit gagal. Atomic commit mengurangi risiko file setengah tertulis, tetapi bukan jaminan terhadap kerusakan perangkat atau listrik mati.
 
-Saat startup, validasi schema dan struktur. Jika file utama rusak, pulihkan backup yang valid dengan notifikasi. Jika keduanya rusak, pertahankan file untuk diagnosis dan minta keputusan pengguna sebelum reset. Schema lebih baru daripada versi aplikasi menghasilkan pesan kompatibilitas yang jelas.
+### 8.2 Startup dan recovery
 
-Update aplikasi mempertahankan identity dan lokasi data. Migrasi schema membuat backup lebih dahulu. Aplikasi dapat dijalankan dari lokasi executable read-only selama folder data Windows dan direktori ekstraksi launcher dapat ditulis.
+- Jika file utama valid, muat profil dan state.
+- Jika file utama rusak dan backup valid, pulihkan backup serta beri notifikasi.
+- Jika keduanya rusak, pertahankan file untuk diagnosis dan minta keputusan sebelum reset; jangan reset diam-diam.
+- Jika schema lebih baru dari versi aplikasi, tolak load dan write, pertahankan file tanpa perubahan, lalu tampilkan pesan kompatibilitas yang jelas.
+- Schema 1 dimigrasikan ke schema 2 setelah membuat backup: semua sesi lama dipetakan ke duration_mode real_flight; sesi non-demo mempertahankan target serta referensi rute lama, sedangkan sesi demo mempertahankan referensi rute dan memakai is_demo=true serta target 60 detik. Schema 1 tidak mengandung sesi custom.
+- Record running saat startup menjadi paused pada checkpoint terakhir.
+- Setelah migrasi tervalidasi, tulis schema_version=2 secara atomik dan pertahankan backup schema 1.
+- Update executable dengan identity yang sama menemukan profil lama.
 
-Ekspor/impor backup opsional menggunakan QFileDialog. Jika diimplementasikan, validasi schema dan pause sesi sebelum impor, lalu buat backup otomatis. Membawa executable saja ke komputer lain tidak membawa riwayat. Pemindahan progres memerlukan penyalinan data lokal atau fitur backup.
+### 8.3 Backup dan data portabel
 
-## 11. Kontrak internal
+Memindahkan executable saja ke komputer lain memulai profil lokal komputer tersebut. Perpindahan progres dilakukan dengan menyalin folder data lokal; versi ini tidak menyediakan UI ekspor/impor backup. Tidak ada sinkronisasi jaringan.
 
-Kontrak berikut berupa method C++ dan signals/slots. Tidak diperlukan REST API atau layanan jaringan.
+## 9. Arsitektur aplikasi dan scene OpenGL
 
-| Operasi | Tanggung jawab |
+### 9.1 Komponen
+
+Baseline C++17 dan rilis stabil Qt 6 Widgets yang kompatibel dengan toolchain Windows terpilih. Pin dan catat versi persis Qt, Assimp, dan dependency build. Modul awal: MainWindow, SessionController, LocalStore, RouteCatalog, FlightSceneWidget, dan ModelLoader. Komunikasi internal menggunakan method dan Qt signals/slots, tanpa REST, database server, atau backend HTTP. UI menerima state dari SessionController; renderer membaca snapshot read-only yang sama dan tidak mengubah sesi/progres.
+
+Gunakan QLockFile untuk satu proses penulis per profil. QLocalServer/QLocalSocket boleh mengaktifkan jendela proses yang sudah berjalan. Proses kedua tidak boleh menulis data profil.
+
+### 9.2 Context dan draw
+
+Scene utama memakai QOpenGLWidget, desktop OpenGL 3.3 Core, GLSL 330, QOpenGLFunctions_3_3_Core, dan pemanggilan API OpenGL langsung. Sebelum widget dibuat, minta QSurfaceFormat yang sesuai. Saat context tersedia, periksa versi, profile, dan isOpenGLES; catat vendor, renderer, versi OpenGL, dan GLSL. OpenGL ES atau desktop OpenGL di bawah 3.3 tidak memenuhi baseline.
+
+| Tahap | Kewajiban |
 | --- | --- |
-| getAppState | Membaca profil lokal, sesi aktif, dan preferensi |
-| listRoutes | Mengambil katalog lokal melalui RouteCatalog |
-| startSession | Membuat sesi dari route ID dan aktivitas |
-| pauseSession / resumeSession | Mengubah state sesi aktif |
-| cancelSession | Menyimpan pembatalan setelah konfirmasi UI |
-| listHistory / getStats | Membaca riwayat dan agregasi |
-| updatePreferences | Menyimpan pilihan visual |
-| revealDataFolder | Membuka lokasi data lokal melalui sistem operasi |
-| sessionStateChanged | Signal snapshot timer dan state terbaru |
-| persistenceResult / appError | Signal status penyimpanan dan error yang bisa ditampilkan |
+| initializeGL | Inisialisasi fungsi GL, depth testing, shader, VAO, VBO, EBO, tekstur |
+| resizeGL | Perbarui viewport, aspect ratio, dan projection matrix |
+| paintGL | Bersihkan color/depth buffer, set uniform, gambar Bumi, pesawat, marker, dan rute |
+| Draw | Panggil glDrawElements atau glDrawArrays untuk geometri scene |
+| Cleanup | Hapus resource GPU saat context yang benar current; tangani context recreation |
 
-UI dan renderer tidak memodifikasi record sesi atau file secara langsung. Controller memvalidasi route ID, status sesi, dan payload. Tombol yang sedang diproses dinonaktifkan sementara, tetapi controller tetap harus menolak aksi ganda atau transisi yang tidak sah.
+Shader GLSL menerapkan transformasi model/view/projection, texture sampling, dan pencahayaan sederhana. Jangan membuat buffer, texture, atau shader sebelum context tersedia. Operasi OpenGL dilakukan ketika context sesuai current.
 
-FlightSceneWidget menerima snapshot read-only berisi rute, progress, status, dan preferensi visual. Preview rute sebelum start tidak membuat sesi. Kegagalan scene tidak mengubah riwayat dan tidak membuat sesi selesai. Operasi OpenGL hanya dilakukan saat context yang sesuai sedang current.
+### 9.3 Aset, geometri, dan lintasan
 
-## 12. Riwayat dan statistik
+- Bumi berupa sphere bertekstur; mesh boleh prosedural atau impor.
+- Pesawat berupa model 3D impor, baseline GLB tanpa kompresi khusus. ModelLoader membaca byte resource Qt dan memakai Assimp untuk membaca mesh, indeks, normal, UV, material, dan tekstur embedded yang diperlukan.
+- Model pesawat utama adalah Twin-Jet Airliner v1 LOD1 yang dipilih pengguna, dipublikasikan oleh [Tevy](https://tevy.dev/models/narrowbody-airliner) dan dinyatakan berlisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Gunakan Tevy sebagai sumber/publisher; jangan mengarang atribusi personal. Catat link sumber, checksum, dan adaptasi pada handoff aset.
+- Build final memuat dan merender model impor nyata; screenshot/sprite bukan pemenuhan.
+- Normalisasi skala/orientasi pesawat agar arah depan sesuai lintasan. PBR penuh tidak diwajibkan.
+- GLB tidak bergantung URL luar, Draco, KTX2, atau decoder yang tidak dibundel.
+- Cantumkan sumber/publisher, lisensi, dan modifikasi aset; jangan mengarang atribusi personal yang tidak diberikan oleh sumber.
+- Aset fallback geometris boleh dipakai saat development, tetapi bukan pengganti model impor pada acceptance final.
 
-Riwayat diurutkan dari terbaru. Setiap entri menampilkan aktivitas, asal/tujuan, tanggal mulai, durasi target, waktu aktif aktual, dan status. Sesi paused ditampilkan pada akses Lanjutkan Perjalanan.
+Konversi latitude/longitude airport ke titik sphere dengan konvensi sumbu terdokumentasi. Selaraskan orientasi mesh dan offset UV tekstur. Verifikasi Jakarta, Denpasar, Surabaya, dan Singapura secara visual. Lintasan great-circle diinterpolasi antara arah unit sphere dan dinaikkan dari permukaan. Pesawat mengikuti posisi 0%, 50%, dan 100%, tangent lintasan, serta arah atas lokal. Tangani rute degenerat tanpa pembagian nol.
+
+Kamera menyediakan orbit/rotate, zoom terbatas wajar, dan reset. Siang/malam mengubah pencahayaan visual tanpa data astronomi/cuaca live. Simpan auto_rotate dan lighting_mode. Kamera, marker, lintasan, dan pesawat memakai parent transform konsisten.
+
+### 9.4 Performa dan error render
+
+Target awal minimal 30 FPS pada perangkat demo Windows 1280 × 720; dokumentasikan perangkat dan metode pengukuran. Repaint dapat dihentikan saat minimized, tetapi timer fokus tetap berjalan. Pemuatan aset tidak boleh memblokir event loop lama; jika worker dipakai, operasi GPU tetap pada context yang benar.
+
+Jika context, shader, atau model gagal, tampilkan error yang menjelaskan kegagalan dan kebutuhan tindakan. Kontrol sesi dan data tetap dapat diakses jika memungkinkan. Error scene adalah kegagalan acceptance scene final, bukan bukti render berhasil. Semua resource memakai path Qt Resource System atau path aplikasi yang tidak tergantung current working directory.
+
+## 10. Offline dan paket Windows
+
+### 10.1 Syarat offline
+
+Paket membundel aplikasi native, Qt runtime yang dibutuhkan, Assimp, plugin Windows, model, tekstur, shader, font, ikon, katalog rute, dan resource lokal. Semua layar dan fitur versi ini berfungsi tanpa internet sejak first launch, termasuk Credits, Riwayat, Pengaturan, recovery, dan Mode Demo. Tidak ada aktivasi, login online, telemetry, CDN, API, atau unduh aset saat runtime.
+
+Internet boleh digunakan developer untuk mengambil dependency, menyiapkan aset, dan verifikasi katalog. Resource final berjalan lokal. Paket tidak perlu membawa driver GPU; Windows/driver harus menyediakan desktop OpenGL 3.3. Simpan versi Qt, Assimp, toolchain, launcher, cara memperoleh dependency, dan konfigurasi build yang benar-benar dipakai.
+
+### 10.2 Satu file distribusi
+
+Pengguna menerima satu file FlightTimer.exe yang membuka aplikasi tanpa instalasi dependency developer. Baseline menggunakan portable launcher: ekstrak deployment native ke direktori sementara, jalankan FlightTimerApp.exe, tunggu proses berakhir, lalu bersihkan resource sementara sesuai kemampuan launcher. Progres ada di AppDataLocation stabil dan tidak dihapus saat temporary deployment dibersihkan.
+
+windeployqt menghasilkan folder deployment, bukan otomatis satu executable. Build menambahkan launcher portable yang dipilih dan dipin, dengan konfigurasi serta lisensi tercatat. Launcher tidak memerlukan admin, instalasi online, atau pengunduhan runtime. Peluncuran kedua harus diteruskan dengan benar sementara lock profil dipegang proses native aktif.
+
+### 10.3 Build dan bukti distribusi
+
+- Build Release x64 memakai toolchain Qt/Assimp yang konsisten. Baseline kit Qt MSVC x64; jangan campur library MSVC dan MinGW.
+- Jalankan windeployqt pada executable native.
+- Tambahkan dependency non-Qt termasuk Assimp dan compiler runtime yang diperlukan; verifikasi terpisah.
+- Sertakan plugin platform, resource, dan lisensi yang relevan.
+- Pertahankan dynamic linking Qt pada baseline. Build Qt statis bukan baseline dan memerlukan konfigurasi serta peninjauan lisensi terpisah.
+- Uji launcher pada path yang berubah, termasuk spasi dan karakter non-ASCII.
+- Catat SHA-256 file distribusi final, status code signing, dan hasil buka yang benar-benar diuji.
+- Folder deployment native boleh disimpan sebagai artefak diagnosis, tetapi tidak menggantikan satu file distribusi final.
+
+Uji pada Windows 10/11 x64 yang cocok dengan versi Qt, tanpa Qt SDK, compiler, database, atau dependency developer. Catat OS, GPU, driver, context OpenGL aktual, dan toolchain. Jalankan first launch offline dari lokasi berbeda dan verifikasi plugin, shader, model, tekstur, timer, penyimpanan, close/reopen, peluncuran kedua, serta perilaku sleep/resume. Target paket belum lulus sebelum portable launcher dibuat dan diuji pada Windows offline. Jika build atau uji belum dilakukan, laporkan status belum dilakukan; jangan menyatakan lulus.
+
+## 11. Statistik
 
 | Metrik | Definisi |
 | --- | --- |
-| Total waktu fokus | Akumulasi waktu aktif completed dan cancelled normal |
-| Penerbangan selesai | Jumlah completed normal |
-| Kota dikunjungi | Tujuan unik dari completed normal |
-| Jarak terkumpul | Total jarak rute completed normal |
+| Total waktu fokus | Akumulasi waktu aktif sesi completed dan cancelled normal |
+| Penerbangan selesai | Jumlah sesi completed normal |
+| Kota dikunjungi | Tujuan unik dari sesi completed normal |
+| Jarak terkumpul | Jumlah jarak rute dari sesi completed normal |
 
-Waktu parsial sesi cancelled masuk total waktu fokus. Kunjungan dan jarak penuh bertambah setelah completed. Statistik diturunkan dari record sesi sehingga reload menjaga hasil konsisten. Sesi demo dikecualikan dari agregasi normal.
+Waktu parsial sesi cancelled masuk total waktu fokus. Kota dan jarak penuh hanya bertambah saat completed. Statistik dihitung dari record sesi, sehingga hasil konsisten setelah reload. Sesi custom adalah sesi normal dan masuk agregasi ini; semua statistik normal mengecualikan is_demo.
 
-## 13. Mode demo dan desain
+## 12. Kontrak internal dan error aplikasi
 
-Mode demo menyediakan sesi 60 detik yang dipilih secara eksplisit dan berlabel Mode Demo sepanjang perjalanan. Durasi penerbangan referensi tetap terlihat sebagai konteks rute. is_demo disimpan dalam record dan sesi demo dapat ditampilkan melalui filter tersendiri.
-
-Desain mengikuti tema navy gelap, aksen cyan, globe dominan, dan hierarki UI dari referensi Stitch. Kontrol utama menggunakan label yang langsung dipahami, termasuk Mulai, Jeda, Lanjutkan, dan Akhiri Sesi. Semua status memakai teks selain warna. Beri label form, visible keyboard focus, kontras yang baik, dan ukuran kontrol yang nyaman.
-
-Gunakan empty state pada riwayat baru, indikator loading aset lokal, error penyimpanan, dan pemberitahuan pemulihan checkpoint. Pengguna dapat mengerjakan tugas pada program lain sementara timer berjalan.
-
-### Credits wajib
-
-Sediakan tombol atau menu Credits yang terlihat dari beranda atau navigasi utama. Pengguna dapat membukanya tanpa memulai maupun menyelesaikan sesi. Jika dibuka selama penerbangan, timer tetap mengikuti state sesi yang sedang berjalan. Kembali dari Credits tidak membuat sesi baru atau menghapus progres.
-
-Tampilan wajib memuat nama lengkap dan NIM setiap anggota pembuat aplikasi. Peran anggota, nama tim, mata kuliah, dan versi aplikasi boleh ditambahkan. Pengakuan sumber aset atau penggunaan AI boleh tampil sebagai informasi tambahan, tetapi daftar pembuat tetap harus jelas dan lengkap.
-
-Data Credits dibundel sebagai resource lokal. Isi awal berikut hanya placeholder pengembangan dan harus diganti dengan daftar anggota sebenarnya sebelum pengumpulan.
-
-| Nama lengkap | NIM |
+| Operasi/signal | Tanggung jawab |
 | --- | --- |
-| [NAMA ANGGOTA 1] | [NIM ANGGOTA 1] |
-| [NAMA ANGGOTA 2, JIKA ADA] | [NIM ANGGOTA 2, JIKA ADA] |
+| getAppState | Profil, sesi aktif, preferensi |
+| listRoutes | Katalog statis lokal |
+| startSession | Validasi route ID, aktivitas, duration_mode, target custom 1–1440 menit, dan aturan demo; membuat sesi |
+| pauseSession / resumeSession | Transisi sesi aktif yang sah |
+| cancelSession | Pembatalan setelah konfirmasi |
+| listHistory / getStats | Riwayat dan agregasi |
+| updatePreferences | Menyimpan preferensi lokal |
+| revealDataFolder | Membuka folder data lokal |
+| sessionStateChanged | Snapshot timer/state |
+| persistenceResult / appError | Hasil simpan dan error yang dapat ditampilkan |
 
-Tambahkan baris sesuai jumlah anggota. Teks harus terbaca, tidak terpotong, dan panel dapat di-scroll bila diperlukan. Tombol kembali dapat digunakan dengan mouse maupun keyboard. Credits harus tetap berfungsi saat internet dimatikan.
+Controller memvalidasi route ID, payload, dan transisi. UI/renderer tidak mengedit record sesi atau file langsung. Tombol dapat dinonaktifkan saat proses berlangsung, namun controller tetap menolak aksi ganda/tidak sah. Preview tidak membuat sesi. Error scene tidak mengubah riwayat atau menyelesaikan sesi. Error simpan, pemulihan checkpoint, dan error OpenGL/model memiliki pesan Indonesia yang ringkas dan dapat ditindaklanjuti.
 
-## 14. Packaging Windows
+## 13. Acceptance criteria
 
-### 14.1 Target distribusi
-
-Output untuk pengguna adalah satu file distribusi FlightTimer.exe yang membuka aplikasi tanpa instalasi dependency developer. Baseline packaging memakai portable launcher yang mengekstrak paket native ke direktori sementara, menjalankan FlightTimerApp.exe, menunggu aplikasi selesai, kemudian membersihkan resource sementara sesuai kemampuan launcher.
-
-windeployqt menghasilkan folder deployment, bukan otomatis satu executable mandiri. Tahap build harus menambahkan portable launcher yang sudah diuji untuk membungkus folder tersebut. Pilih dan pin tool launcher pada implementasi, sertakan konfigurasi serta lisensinya. Jangan menyerahkan executable native yang masih bergantung pada DLL di komputer developer sebagai hasil final.
-
-### 14.2 Isi dan proses paket
-
-- Bangun Release x64 dengan toolchain Qt dan Assimp yang konsisten.
-- Jalankan windeployqt pada executable native hasil build.
-- Sertakan dependency non-Qt, khususnya Assimp dan runtime compiler yang diperlukan, lalu verifikasi secara terpisah.
-- Sertakan plugin platform Windows, model, tekstur, shader, font, katalog, serta pemberitahuan lisensi yang relevan.
-- Aset Qt Resource System dapat ditanam pada executable native. DLL runtime tetap ikut di dalam paket distribusi.
-- Konfigurasi plugin dan path harus bekerja dari direktori ekstraksi yang berubah antar-peluncuran.
-- Launcher tidak boleh membutuhkan admin, installer online, atau pengunduhan saat runtime.
-- Launcher harus meneruskan peluncuran kedua dengan benar, sementara lock profil tetap dipegang proses aplikasi native yang aktif.
-- Data progres disimpan di AppDataLocation yang stabil dan tidak ikut terhapus ketika direktori sementara dibersihkan.
-- Pertahankan dynamic linking Qt pada baseline. Build Qt statis menjadi opsi terpisah dengan peninjauan lisensi dan konfigurasi sendiri.
-
-### 14.3 Verifikasi hasil
-
-Uji pada Windows 10/11 x64 yang kompatibel dengan versi Qt pilihan, tanpa Qt SDK, compiler, atau dependency developer. Catat versi OS, GPU, driver, context OpenGL aktual, dan toolchain. Mesin harus memiliki driver yang mendukung desktop OpenGL 3.3.
-
-Jalankan first launch offline dari lokasi berbeda, termasuk path dengan spasi dan karakter non-ASCII. Verifikasi pemuatan plugin, shader, model, tekstur, timer, simpan, close/reopen, dan peluncuran kedua. Berikan SHA-256 dari file distribusi final. Jika belum ada code signing, catat status unsigned dan hasil pembukaan yang benar-benar diuji.
-
-Folder deployment native dapat menjadi artifact diagnosis tambahan. Target satu file distribusi dianggap belum selesai sampai portable launcher benar-benar berhasil dibuat dan diuji.
-
-## 15. Acceptance criteria
+Acceptance tetap terdiri dari 29 skenario. Kelulusan hanya dapat dicatat berdasarkan hasil yang benar-benar diperiksa; PRD ini sendiri tidak menyatakan build atau pengujian telah lulus.
 
 | ID | Skenario | Hasil lulus |
 | --- | --- | --- |
-| AC-01 | First launch offline | FlightTimer.exe membuka beranda dan membuat data lokal otomatis |
+| AC-01 | First launch offline dan beranda | FlightTimer.exe membuka profil lokal otomatis; beranda menampilkan scene penuh, navigasi ramping, booking ringkas, tanpa statistik inline, dan tanpa koneksi |
 | AC-02 | Paket mandiri | Mesin Windows uji menjalankan paket tanpa Qt SDK, compiler, database, atau API luar |
-| AC-03 | Aset lokal | Bumi, pesawat, shader, font, ikon, serta katalog tampil tanpa jaringan |
-| AC-04 | OpenGL langsung | Context desktop OpenGL minimal 3.3 Core terverifikasi dan draw call OpenGL tersedia pada source renderer |
+| AC-03 | Aset lokal | Bumi, pesawat, shader, font, ikon, dan katalog tampil tanpa jaringan |
+| AC-04 | OpenGL langsung | Context desktop OpenGL minimal 3.3 Core terverifikasi dan draw call OpenGL tersedia pada renderer |
 | AC-05 | Model impor | Minimal model pesawat GLB impor benar-benar tampil sebagai mesh 3D melalui OpenGL |
 | AC-06 | Konsep grafis | Texture mapping, transformasi, pencahayaan, kamera perspektif, dan animasi dapat ditunjukkan pada demo dan kode |
-| AC-07 | Pilih rute | Asal/tujuan dan durasi sesuai katalog, durasi normal tidak dapat diganti |
-| AC-08 | Durasi panjang | Timer mendukung rute lebih dari 6 jam dengan HH:MM:SS dan aritmetika yang benar |
-| AC-09 | Start berulang | Klik ganda atau retry membuat satu sesi aktif |
-| AC-10 | Progres scene | Pesawat sesuai titik awal, tengah, dan tujuan pada progress 0%, 50%, dan 100% |
+| AC-07 | Booking/pilih rute | Asal/tujuan dibatasi katalog; booking baru default ke mode Asli; mode Custom menerima bilangan bulat 1–1440 menit dengan nilai awal input 25 menit; nilai edit bertahan saat berganti mode selama aplikasi berjalan; booking dan boarding pass menampilkan satu target di bawah label Durasi penerbangan; aktivitas kosong/panjang terjaga; teks durasi minimal 18 px |
+| AC-08 | Durasi panjang dan pemulihan target | Timer mendukung rute lebih dari 6 jam dan custom hingga 1440 menit dengan HH:MM:SS; mode, target, dan metadata referensi custom tersimpan serta pulih sama; target aktif tidak dapat diedit; posisi pesawat memakai active_ms/target_ms |
+| AC-09 | Start berulang | Klik ganda atau retry menghasilkan satu sesi aktif |
+| AC-10 | Progres scene | Pesawat berada pada titik awal, tengah, dan tujuan pada progress 0%, 50%, dan 100% |
 | AC-11 | Kamera dan cahaya | Rotate, zoom, reset, serta siang/malam bekerja tanpa mengubah waktu aktif |
 | AC-12 | Pause/resume | Waktu paused tidak dihitung dan posisi pesawat ikut berhenti |
-| AC-13 | Minimize dan pindah program | Sesi terus berjalan dan UI kembali ke progres yang benar |
-| AC-14 | Close/reopen | Menutup saat running menyimpan paused, pembukaan berikutnya menunggu Lanjutkan |
+| AC-13 | Minimize dan pindah program | Sesi tetap berjalan dan UI kembali dengan progres yang benar |
+| AC-14 | Close/reopen | Menutup ketika running menyimpan paused; pembukaan berikut menunggu Lanjutkan |
 | AC-15 | Force kill/restart | Sesi dipulihkan paused dari checkpoint tanpa menghitung waktu aplikasi tertutup |
-| AC-16 | Sleep/resume | Sleep tidak membuat progres melonjak atau sesi selesai, resume tetap paused |
-| AC-17 | Perubahan jam Windows | Perubahan jam kalender tidak mengubah akumulasi waktu fokus |
-| AC-18 | Complete/cancel | Hasil tersimpan sekali dan statistik sesuai definisi |
-| AC-19 | Gagal simpan | UI menampilkan error, salinan valid bertahan, retry menjaga konsistensi |
-| AC-20 | Backup recovery | File rusak ditangani melalui backup atau keputusan pemulihan tanpa reset diam-diam |
+| AC-16 | Sleep/resume | Sleep tidak membuat progres melonjak atau sesi selesai; resume tetap paused |
+| AC-17 | Perubahan jam Windows | Perubahan jam kalender tidak mengubah akumulasi fokus |
+| AC-18 | Complete/cancel dan Kedatangan | Hasil tersimpan sekali; custom terhitung sebagai normal; status selesai, durasi aktual, dan Sesi Baru aktif menunjukkan penyimpanan sukses tanpa pesan sukses persisten; kegagalan memberi status belum tersimpan dan retry; layar Kedatangan dan statistik sesuai definisi; pembatalan terkonfirmasi |
+| AC-19 | Gagal simpan | UI menyatakan gagal, salinan valid bertahan, retry menjaga konsistensi, dan close tidak menghilangkan status error |
+| AC-20 | Backup recovery | File rusak ditangani melalui backup valid atau keputusan pemulihan tanpa reset diam-diam |
 | AC-21 | Single instance | Exe kedua mengaktifkan jendela lama tanpa dua proses menulis profil |
-| AC-22 | Mode demo | Sesi 60 detik bekerja dan tidak menambah statistik normal |
-| AC-23 | Paket final | Satu file distribusi berhasil mengekstrak, menjalankan, dan memuat seluruh dependency pada Windows offline |
+| AC-22 | Mode demo | Field Durasi penerbangan menampilkan target 60 detik dengan indikator Mode Demo; sesi tidak menambah statistik normal |
+| AC-23 | Paket final | Satu file distribusi berhasil mengekstrak, menjalankan, dan memuat semua dependency pada Windows offline |
 | AC-24 | Pembaruan executable | Versi baru dengan identity sama menemukan riwayat lokal lama |
-| AC-25 | GPU tidak kompatibel | Aplikasi menampilkan error kebutuhan OpenGL yang jelas tanpa menyatakan scene berhasil |
-| AC-26 | Kinerja scene | Minimal 30 FPS pada perangkat demo dan kondisi pengukuran yang dicatat |
-| AC-27 | Akses Credits | Credits dapat dibuka dari beranda sebelum sesi, menampilkan nama dan NIM seluruh pembuat tanpa placeholder, dan memiliki tombol kembali |
-| AC-28 | Standalone menyeluruh | Semua layar dan fitur versi tugas termasuk Credits bekerja sejak first launch tanpa internet atau unduhan tambahan |
-| AC-29 | Credits selama sesi | Membuka dan menutup Credits mempertahankan state dan progres sesi sesuai aturan timer |
+| AC-25 | GPU/render tidak kompatibel | Aplikasi menjelaskan kebutuhan OpenGL atau kegagalan scene tanpa menyatakan render berhasil; kontrol sesi tetap terjaga bila memungkinkan |
+| AC-26 | Performa dan ukuran UI | Minimal 30 FPS pada perangkat demo dan kondisi pengukuran tercatat; layout diperiksa pada 1024 × 640 dan 1280 × 720 tanpa overlap/clipping; navigasi keyboard dan fokus terlihat |
+| AC-27 | Akses Credits | Credits dapat dibuka dari beranda sebelum sesi; empat nama/NIM final tampil tanpa placeholder/terpotong dan dapat dinavigasi dengan keyboard |
+| AC-28 | Standalone menyeluruh | Semua layar/fitur versi tugas termasuk Credits berfungsi pada first launch offline tanpa internet/unduhan |
+| AC-29 | Credits selama sesi | Membuka/menutup Credits mempertahankan state dan progres sesi sesuai aturan timer |
 
-Gunakan Qt Test atau test runner C++ setara untuk state timer, clock terkontrol, pemulihan checkpoint, aksi berulang, dan kegagalan penyimpanan. Uji durasi panjang dengan clock simulasi. Periksa matematika rute dan transformasi pada titik yang dikenal.
+Acceptance timer mencakup pengujian state dengan Qt Test atau runner C++ setara, clock monotonic terkontrol untuk sesi panjang, pemulihan checkpoint, aksi berulang, kegagalan simpan, dan perubahan jam. Verifikasi sleep/resume, renderer, dan paket memerlukan smoke test pada Windows target. Catat semua hasil nyata dan skenario yang belum diuji. Build yang hanya jalan di mesin developer tidak memenuhi AC-02 maupun AC-23.
 
-Lengkapi dengan smoke test pada paket Windows aktual, khususnya context OpenGL, visual model, sleep/resume, dependency, first launch offline, dan close/reopen. Catat hasil nyata dan bagian yang belum teruji. Build yang hanya dapat dijalankan di mesin developer belum memenuhi AC-02 dan AC-23.
+## 14. Implementasi, serah terima, dan status
 
-## 16. Urutan implementasi dan handoff
+Urutan kerja yang disarankan:
 
-1. Buat skeleton C++17, Qt Widgets, dan CMake. Buktikan context desktop OpenGL 3.3 serta draw call bekerja pada mesin Windows target.
-2. Siapkan LocalStore, profil lokal, single-instance lock, dan SessionController. Selesaikan pause/resume, checkpoint, serta close/reopen.
-3. Impor model pesawat dengan Assimp, render Bumi bertekstur, shader, pencahayaan, dan kamera melalui OpenGL.
-4. Hubungkan katalog, preview great-circle, transformasi pesawat, dan progress timer dari satu sumber state.
-5. Lengkapi pilihan rute, boarding pass, pendaratan, riwayat, statistik, pengaturan, Credits dengan nama/NIM sebenarnya, dan mode demo.
-6. Integrasikan notifikasi daya Windows, recovery, error handling, dan pengujian terarah.
-7. Buat folder deployment lengkap dengan windeployqt dan dependency lain, lalu bungkus menjadi FlightTimer.exe dan uji offline pada Windows.
+1. Skeleton C++17, Qt Widgets, CMake; buktikan context desktop OpenGL 3.3 dan draw call di Windows target.
+2. LocalStore, identitas profil, single-instance, SessionController, checkpoint, pause/resume, dan close/reopen.
+3. Import GLB dengan Assimp, render globe bertekstur, shader, cahaya, kamera, dan lintasan OpenGL.
+4. Hubungkan katalog, preview, transformasi pesawat, dan timer dari satu snapshot state.
+5. Implementasikan ulang UI/UX v5.1: beranda scene penuh, booking durasi penerbangan asli/custom, kartu tujuan, boarding pass kontras, penerbangan ringkas, Kedatangan, Riwayat, Pengaturan, Credits, dan demo.
+6. Lengkapi error/recovery, notifikasi daya Windows, dan verifikasi terarah.
+7. Buat deployment windeployqt, gabungkan dependency, bungkus portable launcher menjadi FlightTimer.exe, lalu uji offline pada Windows.
 
-Prioritaskan satu vertical slice yang dapat dibangun sejak awal, mulai aplikasi, pilih rute demo, jalankan animasi OpenGL, pause, tutup, dan lanjutkan dari data lokal. Tambahkan polishing setelah alur ini lulus.
+Handoff meliputi source, CMake, versi dependency/toolchain, konfigurasi packaging, model dan lisensi, shader, katalog dan sumber, data Credits, instruksi build, lokasi data, format backup, hasil uji, dan executable final jika benar-benar dibangun.
 
-Handoff meliputi source code, CMake, versi dependency dan toolchain, konfigurasi packaging, model serta lisensi, shader, katalog serta sumber, data nama/NIM pembuat untuk Credits, instruksi build, lokasi data, format backup, hasil pengujian, dan FlightTimer.exe yang benar-benar sudah dihasilkan.
+README menjelaskan cara menjalankan, kebutuhan GPU/driver, penggunaan model impor, bagian OpenGL, pause saat keluar/sleep, lokasi progres, pemindahan data, dan prosedur demo. Jelaskan penggunaan AI untuk agentic development sesuai tugas serta bagian implementasi yang diverifikasi tim. Jika executable belum dibangun, launcher belum selesai, atau paket belum diuji Windows, laporkan secara eksplisit.
 
-README menjelaskan cara menjalankan, kebutuhan GPU/driver, penggunaan model impor, bagian kode OpenGL, pause saat keluar/sleep, lokasi progres, cara memindahkan data, dan prosedur demo. Jelaskan penggunaan AI untuk agentic development sesuai ketentuan tugas, serta bagian implementasi yang diverifikasi tim.
+## 15. Referensi visual dan teknis
 
-Jika executable belum dapat dibangun, launcher belum selesai, atau hasil belum diuji pada Windows, laporkan bagian tersebut secara eksplisit. PRD ini mendefinisikan kebutuhan dan bukan bukti bahwa aplikasi sudah selesai.
+### 15.1 Arah desain
 
-## 17. Referensi
+Referensi utama adalah tampilan gelap FocusFlight yang dipilih pengguna, diamati melalui materi publik resmi berupa demo dan screenshot. Adaptasi Flight Timer adalah redesign desktop original dengan scene penuh dan kebutuhan produk ini. Tidak menyalin source code atau aset proprietary. Referensi visual tidak membawa dependensi Apple Maps.
 
-### Desain
+Catatan cakupan riset: materi listing yang dirujuk dicatat sebagai “Designed for iPad”; tampilan dan perilaku aplikasi native macOS tidak diverifikasi dalam riset ini. Referensi dipakai sebagai bahasa visual dari materi publik, bukan klaim kompatibilitas macOS.
 
-- [Presentasi Flight Timer, screenshot Stitch pada slide 5–7](https://www.canva.com/design/DAHanxaJrQw/eo58wjk6HSPoB1TxrmTRXQ/edit).
+- [FocusFlight — listing resmi App Store](https://apps.apple.com/us/app/focusflight-deepfocus-timer/id6648771147).
 
-### Durasi rute
+### 15.2 Durasi rute
 
 - [Garuda Indonesia, penerbangan ke Surabaya](https://www.garuda-indonesia.com/flights/id-id/penerbangan-ke-surabaya).
 - [Singapore Airlines, Jakarta ke Singapura](https://www.singaporeair.com/my/en/plan-travel/destinations/flights-from-jakarta-to-singapore/).
 - [Singapore Airlines, Singapura ke Jepang](https://www.singaporeair.com/sg/en/plan-travel/destinations/flights-from-singapore-to-japan/).
 
-### Implementasi desktop dan grafis
+### 15.3 Model pesawat
 
-- [Qt QOpenGLWidget, lifecycle dan rendering OpenGL](https://doc.qt.io/qt-6/qopenglwidget.html).
+- [Tevy — Twin-Jet Airliner](https://tevy.dev/models/narrowbody-airliner), sumber/publisher model terpilih dan deklarasi lisensi CC0 1.0.
+- [Tevy — pinned v1 LOD1 GLB](https://tevy.dev/models/narrowbody-airliner/v1/lod1.glb).
+- [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+
+### 15.4 Dokumentasi teknis
+
+- [Qt QOpenGLWidget](https://doc.qt.io/qt-6/qopenglwidget.html).
 - [Qt QOpenGLFunctions_3_3_Core](https://doc.qt.io/qt-6/qopenglfunctions-3-3-core.html).
-- [Qt QSurfaceFormat, konfigurasi context](https://doc.qt.io/qt-6/qsurfaceformat.html).
-- [Qt QElapsedTimer, pengukuran waktu monotonic](https://doc.qt.io/qt-6/qelapsedtimer.html).
-- [Qt QSaveFile, penulisan dan commit](https://doc.qt.io/qt-6/qsavefile.html).
-- [Qt QStandardPaths, direktori data aplikasi](https://doc.qt.io/qt-6/qstandardpaths.html).
+- [Qt QSurfaceFormat](https://doc.qt.io/qt-6/qsurfaceformat.html).
+- [Qt QElapsedTimer](https://doc.qt.io/qt-6/qelapsedtimer.html).
+- [Qt QSaveFile](https://doc.qt.io/qt-6/qsavefile.html).
+- [Qt QStandardPaths](https://doc.qt.io/qt-6/qstandardpaths.html).
 - [Qt Resource System](https://doc.qt.io/qt-6/resources.html).
-- [Qt deployment Windows, windeployqt](https://doc.qt.io/qt-6/windows-deployment.html).
-- [Assimp, repository resmi dan dokumentasi import model](https://github.com/assimp/assimp).
+- [Qt Windows deployment / windeployqt](https://doc.qt.io/qt-6/windows-deployment.html).
+- [Assimp](https://github.com/assimp/assimp).
 - [Windows WM_POWERBROADCAST](https://learn.microsoft.com/en-us/windows/win32/power/wm-powerbroadcast).
 
-Referensi teknis mendasari pilihan implementasi. Versi library dan tool packaging yang dipakai harus dicatat pada implementasi. URL sumber durasi menjadi metadata pengembangan. Program final menjalankan fitur utama dari resource lokal yang dibundel.
+Versi library dan tool packaging yang dipakai wajib dicatat saat implementasi. URL sumber durasi merupakan metadata lokal; aplikasi final menjalankan seluruh fitur dari resource yang dibundel.
 

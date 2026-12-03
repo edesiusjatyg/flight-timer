@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /home/fast9/Secondary/CS5/cg/project/source/build/native
+Test project /home/fast9/Secondary/CS5/cg/project/source/build/native
+    Start 1: flightcore
+1/2 Test #1: flightcore .......................   Passed    0.02 sec
+    Start 2: flightui
+2/2 Test #2: flightui .........................   Passed   16.38 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  16.39 sec

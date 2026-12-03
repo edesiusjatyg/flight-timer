@@ -1,0 +1,13 @@
+<RCC>
+    <qresource prefix="/assets">
+        <file alias="routes.json">assets/routes.json</file>
+        <file alias="credits.json">assets/credits.json</file>
+        <file alias="earth.jpg">../public/earth.jpg</file>
+        <file alias="airplane.glb">assets/airplane.glb</file>
+        <file alias="AIRPLANE_LICENSE.md">assets/AIRPLANE_LICENSE.md</file>
+        <file alias="shaders/flight.vert">shaders/flight.vert</file>
+        <file alias="shaders/flight.frag">shaders/flight.frag</file>
+        <file alias="fonts/Manrope.ttf">assets/fonts/Manrope.ttf</file>
+        <file alias="fonts/OFL.txt">assets/fonts/OFL.txt</file>
+    </qresource>
+</RCC>

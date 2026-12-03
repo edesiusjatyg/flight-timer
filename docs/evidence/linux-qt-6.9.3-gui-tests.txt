@@ -1,0 +1,10 @@
+********* Start testing of UiTests *********
+Config: Using QtTest library 6.9.3, Qt 6.9.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.2.1 20250808 (Red Hat 15.2.1-1)), fedora 42
+PASS   : UiTests::initTestCase()
+PASS   : UiTests::importedModel()
+PASS   : UiTests::desktopScreensAndCreditsPreserveSession()
+PASS   : UiTests::completionSaveFailureNeverClaimsSuccess()
+PASS   : UiTests::actualProcessRecoveryAndSingleWriter()
+PASS   : UiTests::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 6157ms
+********* Finished testing of UiTests *********

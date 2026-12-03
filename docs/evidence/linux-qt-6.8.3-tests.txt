@@ -1,0 +1,32 @@
+********* Start testing of CoreTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 10.3.1 20210422 (Red Hat 10.3.1-1)), fedora 42
+PASS   : CoreTests::initTestCase()
+PASS   : CoreTests::catalogAndGeography()
+PASS   : CoreTests::pauseResumeAndCompletion()
+PASS   : CoreTests::longDurationAndPartialStats()
+PASS   : CoreTests::checkpointRecoveryAndClose()
+PASS   : CoreTests::suspendAndMissedNotification()
+PASS   : CoreTests::failedCheckpointFreezesAndRetryIsStable()
+PASS   : CoreTests::failedStartAndResumeNeverCount()
+PASS   : CoreTests::corruptionAndSchema()
+PASS   : CoreTests::invalidStateRejected()
+PASS   : CoreTests::preferencesUseSameClockAndFailuresFreeze()
+PASS   : CoreTests::failedCancelRetryAndInvalidTerminalSnapshot()
+PASS   : CoreTests::backupAndPrimaryReplacementFailuresKeepValidCopy()
+PASS   : CoreTests::cleanupTestCase()
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 13ms
+********* Finished testing of CoreTests *********
+
+********* Start testing of UiTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 10.3.1 20210422 (Red Hat 10.3.1-1)), fedora 42
+PASS   : UiTests::initTestCase()
+PASS   : UiTests::importedModel()
+MESA: error: Failed to query drm device.
+glx: failed to create dri3 screen
+failed to load driver: iris
+PASS   : UiTests::desktopScreensAndCreditsPreserveSession()
+PASS   : UiTests::completionSaveFailureNeverClaimsSuccess()
+PASS   : UiTests::actualProcessRecoveryAndSingleWriter()
+PASS   : UiTests::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 9332ms
+********* Finished testing of UiTests *********

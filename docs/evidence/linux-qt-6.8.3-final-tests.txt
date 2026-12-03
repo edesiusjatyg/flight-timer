@@ -1,0 +1,65 @@
+Start testing: Dec 02 22:36 WIB
+----------------------------------------------------------
+1/2 Testing: flightcore
+1/2 Test: flightcore
+Command: "/home/fast9/Secondary/CS5/cg/project/source/build/native/flightcore_tests"
+Directory: /home/fast9/Secondary/CS5/cg/project/source/build/native
+"flightcore" start time: Dec 02 22:36 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of CoreTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 10.3.1 20210422 (Red Hat 10.3.1-1)), fedora 42
+PASS   : CoreTests::initTestCase()
+PASS   : CoreTests::catalogAndGeography()
+PASS   : CoreTests::pauseResumeAndCompletion()
+PASS   : CoreTests::longDurationAndPartialStats()
+PASS   : CoreTests::checkpointRecoveryAndClose()
+PASS   : CoreTests::suspendAndMissedNotification()
+PASS   : CoreTests::failedCheckpointFreezesAndRetryIsStable()
+PASS   : CoreTests::failedStartAndResumeNeverCount()
+PASS   : CoreTests::corruptionAndSchema()
+PASS   : CoreTests::invalidStateRejected()
+PASS   : CoreTests::preferencesUseSameClockAndFailuresFreeze()
+PASS   : CoreTests::failedCancelRetryAndInvalidTerminalSnapshot()
+PASS   : CoreTests::backupAndPrimaryReplacementFailuresKeepValidCopy()
+PASS   : CoreTests::cleanupTestCase()
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 15ms
+********* Finished testing of CoreTests *********
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"flightcore" end time: Dec 02 22:36 WIB
+"flightcore" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: flightui
+2/2 Test: flightui
+Command: "/home/fast9/Secondary/CS5/cg/project/source/build/native/flightui_tests"
+Directory: /home/fast9/Secondary/CS5/cg/project/source/build/native
+"flightui" start time: Dec 02 22:36 WIB
+Output:
+----------------------------------------------------------
+********* Start testing of UiTests *********
+Config: Using QtTest library 6.8.3, Qt 6.8.3 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 10.3.1 20210422 (Red Hat 10.3.1-1)), fedora 42
+PASS   : UiTests::initTestCase()
+PASS   : UiTests::importedModel()
+MESA: error: Failed to query drm device.
+glx: failed to create dri3 screen
+failed to load driver: iris
+PASS   : UiTests::desktopScreensAndCreditsPreserveSession()
+PASS   : UiTests::completionSaveFailureNeverClaimsSuccess()
+PASS   : UiTests::actualProcessRecoveryAndSingleWriter()
+PASS   : UiTests::nonCoreContextReportsRequirementAndKeepsControls()
+PASS   : UiTests::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 6611ms
+********* Finished testing of UiTests *********
+<end of output>
+Test time =   6.64 sec
+----------------------------------------------------------
+Test Passed.
+"flightui" end time: Dec 02 22:36 WIB
+"flightui" time elapsed: 00:00:06
+----------------------------------------------------------
+
+End testing: Dec 02 22:36 WIB

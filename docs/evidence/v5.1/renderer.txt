@@ -1,0 +1,1 @@
+Desktop OpenGL 4.5 Core; version 4.5 (Core Profile) Mesa 25.1.9; vendor Mesa; renderer llvmpipe (LLVM 20.1.8, 256 bits); GLSL 4.50; Earth texture loaded; Assimp airplane GLB loaded (78 meshes)
