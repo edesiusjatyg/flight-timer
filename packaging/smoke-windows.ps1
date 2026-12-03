@@ -2,6 +2,9 @@ param([Parameter(Mandatory=$true)][string]$ExePath)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+# Test the bundled runtime without the build machine's Qt plugin configuration.
+Remove-Item Env:QT_PLUGIN_PATH,Env:QML2_IMPORT_PATH,Env:QT_ROOT_DIR -ErrorAction SilentlyContinue
+$env:PATH=(($env:PATH -split ';') | Where-Object {$_ -notmatch '[\\/]Qt[\\/]'}) -join ';'
 $exe=(Resolve-Path $ExePath).Path
 $launcher=Start-Process -FilePath $exe -PassThru
 $native=$null
@@ -23,6 +26,9 @@ New-Item -ItemType Directory -Force packaging/test-results | Out-Null
 $names | Out-File packaging/test-results/launch-ui.txt -Encoding utf8
 if(($names -join "`n") -notmatch 'Pilih tujuan') {throw 'Booking/home screen is missing'}
 $sceneUnavailable=(($names -join "`n") -match 'Scene tidak tersedia')
+# Get-Process opens no persistent handle by default. Retain one before exit,
+# otherwise .NET can return a null ExitCode after the short-lived child closes.
+$nativeHandle=$native.Handle
 if(-not $native.CloseMainWindow()) {throw 'Could not request normal close'}
 if(-not $native.WaitForExit(15000)) {throw 'Native app failed to close'}
 if(-not $launcher.WaitForExit(15000)) {throw 'Launcher failed to close'}
