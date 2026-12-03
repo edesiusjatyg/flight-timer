@@ -21,6 +21,8 @@
 #include <QLineEdit>
 #include <QKeySequence>
 #include <QMessageBox>
+#include <QOpenGLContext>
+#include <QSurfaceFormat>
 #include <QProgressBar>
 #include <QResizeEvent>
 #include <QPushButton>
@@ -39,6 +41,24 @@
 #include <algorithm>
 
 namespace {
+
+QString unsupportedOpenGLReason() {
+#ifdef Q_OS_WIN
+    // Qt's GL widget paint engine itself needs modern GL. Do not construct it
+    // when Windows only offers the legacy GDI 1.1 context.
+    QOpenGLContext probe;
+    probe.setFormat(QSurfaceFormat::defaultFormat());
+    if (!probe.create())
+        return QStringLiteral("Driver tidak dapat membuat context desktop OpenGL 3.3 Core.");
+    const auto actual = probe.format();
+    const bool versionOkay = actual.majorVersion() > 3 ||
+        (actual.majorVersion() == 3 && actual.minorVersion() >= 3);
+    if (probe.isOpenGLES() || !versionOkay || actual.profile() != QSurfaceFormat::CoreProfile)
+        return QStringLiteral("Dibutuhkan desktop OpenGL 3.3 Core. Driver menyediakan OpenGL %1.%2, profile %3. Perbarui driver grafis.")
+            .arg(actual.majorVersion()).arg(actual.minorVersion()).arg(int(actual.profile()));
+#endif
+    return {};
+}
 
 QLabel *plainLabel(const QString &text = QString(), const QString &objectName = QString()) {
     auto *result = new QLabel(text);
@@ -209,6 +229,7 @@ MainWindow::MainWindow(Flight::SessionController &controller,
                 m_statusLabel->setToolTip(message);
             });
 
+    if (m_scene) {
     connect(m_scene, &FlightSceneWidget::sceneError, this,
             [this](const QString &message) {
                 m_sceneErrorLabel->setText(QStringLiteral("Scene tidak tersedia. Periksa Renderer di Pengaturan atau perbarui driver grafis (OpenGL 3.3 Core)."));
@@ -230,6 +251,8 @@ MainWindow::MainWindow(Flight::SessionController &controller,
                 }
                 static_cast<FlightWorkspace *>(centralWidget())->arrange();
             });
+
+    }
 
     connect(m_homeNavButton, &QPushButton::clicked, this, [this] { setPage(Page::Home); });
     connect(m_historyNavButton, &QPushButton::clicked, this, [this] { setPage(Page::History); });
@@ -303,14 +326,20 @@ MainWindow::MainWindow(Flight::SessionController &controller,
     connect(m_lightingCombo, &QComboBox::currentIndexChanged,
             this, &MainWindow::updatePreferences);
 
-    connect(m_sceneResetButton, &QPushButton::clicked, m_scene, &FlightSceneWidget::resetCamera);
+    if (m_scene) connect(m_sceneResetButton, &QPushButton::clicked, m_scene, &FlightSceneWidget::resetCamera);
     connect(m_openDataFolderButton, &QPushButton::clicked, this, [this] {
         const QUrl url = QUrl::fromLocalFile(m_controller.dataDirectory());
         if (!QDesktopServices::openUrl(url))
             setStatus(QStringLiteral("Folder data tidak dapat dibuka oleh sistem."), false);
     });
 
-    m_diagnosticsLabel->setText(m_scene->diagnostics());
+    m_diagnosticsLabel->setText(m_scene ? m_scene->diagnostics() : m_sceneUnavailableReason);
+    if (!m_scene) {
+        m_sceneErrorLabel->setText(QStringLiteral("Scene tidak tersedia. Perbarui driver grafis agar mendukung OpenGL 3.3 Core. Timer dan data tetap dapat digunakan."));
+        m_sceneErrorLabel->setToolTip(m_sceneUnavailableReason);
+        m_sceneErrorLabel->show();
+        m_sceneResetButton->setEnabled(false);
+    }
     setStatus(QString(), true);
     populateRoutePicker();
     loadCredits();
@@ -381,9 +410,16 @@ void MainWindow::createUi() {
 
     auto *workspace = new FlightWorkspace(this);
     setCentralWidget(workspace);
-    m_scene = new FlightSceneWidget(workspace);
-    m_scene->setObjectName(QStringLiteral("flightScene"));
-    workspace->scene = m_scene;
+    m_sceneUnavailableReason = unsupportedOpenGLReason();
+    if (m_sceneUnavailableReason.isEmpty()) {
+        m_scene = new FlightSceneWidget(workspace);
+        m_scene->setObjectName(QStringLiteral("flightScene"));
+        workspace->scene = m_scene;
+    } else {
+        auto *unavailable = new QWidget(workspace);
+        unavailable->setObjectName(QStringLiteral("flightSceneUnavailable"));
+        workspace->scene = unavailable;
+    }
 
     auto *header = new QFrame(workspace);
     header->setObjectName(QStringLiteral("topNavigation"));
@@ -632,7 +668,8 @@ void MainWindow::createUi() {
     lightLabel->setBuddy(m_lightingCombo);
     content->addWidget(lightLabel); content->addWidget(m_lightingCombo);
     auto *reset=makeButton(QStringLiteral("Reset kamera"),QStringLiteral("settingsResetCameraButton"));
-    connect(reset,&QPushButton::clicked,m_scene,&FlightSceneWidget::resetCamera);
+    if (m_scene) connect(reset,&QPushButton::clicked,m_scene,&FlightSceneWidget::resetCamera);
+    else reset->setEnabled(false);
     content->addWidget(reset); content->addSpacing(12);
     content->addWidget(plainLabel(QStringLiteral("Folder data"),QStringLiteral("fieldLabel")));
     m_dataDirectoryLabel=plainLabel(m_controller.dataDirectory(),QStringLiteral("dataDirectory"));
@@ -722,6 +759,7 @@ void MainWindow::refresh(const std::optional<Flight::Session> &snapshot) {
 }
 
 void MainWindow::refreshScene(const std::optional<Flight::Session> &snapshot) {
+    if (!m_scene) return;
     const Flight::Route *route = selectedRoute();
     double progress = 0.0;
     const bool live = hasLiveSession(snapshot);

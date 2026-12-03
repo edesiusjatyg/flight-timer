@@ -52,7 +52,7 @@ int main(int argc,char **argv) {
     QApplication app(argc,argv);
     QCoreApplication::setOrganizationName("FlightTimer");
     QCoreApplication::setApplicationName("FlightTimer");
-    QCoreApplication::setApplicationVersion("5.1.0");
+    QCoreApplication::setApplicationVersion("5.1.1");
     QApplication::setStyle("Fusion");
     const int fontId=QFontDatabase::addApplicationFont(":/assets/fonts/Manrope.ttf");
     if(fontId>=0) {

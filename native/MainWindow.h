@@ -41,6 +41,7 @@ private:
     Flight::SessionController &m_controller;
     const Flight::RouteCatalog &m_catalog;
     FlightSceneWidget *m_scene = nullptr;
+    QString m_sceneUnavailableReason;
     QStackedWidget *m_panelStack = nullptr;
     std::optional<Flight::Session> m_displayedSession;
     Page m_page = Page::Home;

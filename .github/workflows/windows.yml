@@ -89,6 +89,10 @@ jobs:
           -BuildDir packaging/build
           -QtBinDir "$env:QT_ROOT_DIR\bin"
 
+      - name: Smoke test packaged Windows launcher
+        shell: pwsh
+        run: ./packaging/smoke-windows.ps1 -ExePath packaging/out/FlightTimer.exe
+
       - name: Upload portable FlightTimer.exe and checksum
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
